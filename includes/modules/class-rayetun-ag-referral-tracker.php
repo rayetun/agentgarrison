@@ -31,7 +31,7 @@ class Rayetun_AG_Referral_Tracker {
 	private function __construct() {
 		if ( Rayetun_AG_Modules::is_enabled( 'referral_tracker' ) ) {
 			add_action( 'wp', array( $this, 'detect_and_log_referral' ) );
-			add_filter( 'manage_posts_columns', array( $this, 'add_referral_column' ) );
+			add_filter( 'manage_posts_columns', array( $this, 'add_referral_column' ), 10, 2 );
 			add_action( 'manage_posts_custom_column', array( $this, 'render_referral_column' ), 10, 2 );
 		}
 
@@ -111,7 +111,12 @@ class Rayetun_AG_Referral_Tracker {
 	// Post list column
 	// -------------------------------------------------------------------------
 
-	public function add_referral_column( $columns ) {
+	public function add_referral_column( $columns, $post_type = 'post' ) {
+		// Only the blog post list — never WooCommerce products or other CPTs (the
+		// generic manage_posts_columns filter fires for all of them).
+		if ( 'post' !== $post_type ) {
+			return $columns;
+		}
 		$columns['rayetun_ag_referrals'] = __( 'AI Citations', 'agentgarrison' );
 		return $columns;
 	}

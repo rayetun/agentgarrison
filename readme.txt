@@ -5,7 +5,7 @@ Tags:              ai-bot, ai-seo, geo, llms.txt, ai visibility
 Requires at least: 6.2
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        1.2.1
+Stable tag:        1.2.2
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -230,6 +230,9 @@ No. The Citation Monitor ships with a Demo Mode that generates realistic citatio
 
 == Changelog ==
 
+= 1.2.2 =
+* Fix — the "AI Score" and "AI Citations" list columns are now limited to the blog Posts screen. They were also being added to other post-type lists (such as the WooCommerce Products table), where they appeared as a broken, narrow empty column.
+
 = 1.2.1 =
 * Fix — MCP for Agents: the screen now correctly detects an active MCP Adapter. It previously showed "No MCP Adapter detected" on the admin page even when the adapter was installed, because the check only ran during REST requests.
 * Polished the Registered Tools list on the MCP for Agents screen.
@@ -262,6 +265,9 @@ No. The Citation Monitor ships with a Demo Mode that generates realistic citatio
 * Privacy: suggested privacy-policy text and integration with WordPress Export/Erase Personal Data tools. Everything runs locally on your own site.
 
 == Upgrade Notice ==
+= 1.2.2 =
+Fixes a stray, broken column AgentGarrison added to the WooCommerce Products list and other custom post-type lists.
+
 = 1.2.1 =
 Fixes MCP Adapter detection on the MCP for Agents screen.
 

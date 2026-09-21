@@ -26,7 +26,7 @@ class Rayetun_AG_Content_Scorer {
 		if ( Rayetun_AG_Modules::is_enabled( 'content_scorer' ) ) {
 			add_action( 'add_meta_boxes', array( $this, 'register_score_metabox' ) );
 			add_action( 'save_post', array( $this, 'recalculate_score' ), 20 );
-			add_filter( 'manage_posts_columns', array( $this, 'add_score_column' ) );
+			add_filter( 'manage_posts_columns', array( $this, 'add_score_column' ), 10, 2 );
 			add_action( 'manage_posts_custom_column', array( $this, 'render_score_column' ), 10, 2 );
 		}
 
@@ -286,7 +286,14 @@ class Rayetun_AG_Content_Scorer {
 	// Post list column
 	// -------------------------------------------------------------------------
 
-	public function add_score_column( $columns ) {
+	public function add_score_column( $columns, $post_type = 'post' ) {
+		// Only the blog post list. The generic manage_posts_columns filter fires for
+		// every post type using the standard list table (WooCommerce products and
+		// other CPTs included), so guard by post type to avoid injecting a stray,
+		// zero-width column into those tables.
+		if ( 'post' !== $post_type ) {
+			return $columns;
+		}
 		$columns['rayetun_ag_score'] = __( 'AI Score', 'agentgarrison' );
 		return $columns;
 	}
