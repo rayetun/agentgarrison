@@ -171,11 +171,9 @@ Yoast SEO, Rank Math, All in One SEO, WooCommerce (products in llms.txt and Prod
 
 1. Upload to `/wp-content/plugins/agentgarrison/` or install via Plugins → Add New
 2. Activate AgentGarrison
-3. Go to **AgentGarrison → Dashboard** in your admin menu
-4. Enable the modules you want on the **Settings → Modules** tab
-5. Visit **Bot Control** to configure which AI bots can access your site
-6. Visit **llms.txt** and click **Regenerate Now**
-7. Check your **AI Visibility Score** on the dashboard and follow the checklist
+3. Open **AgentGarrison** in your admin menu. A short setup asks which AI bots may read your site and which questions you want AI answers to mention you for
+4. Check **Citation Monitor** for those questions, and **Bot Analytics** as AI crawlers arrive
+5. Turn modules on or off under **Settings**, where you can also run the setup again
 
 == Frequently Asked Questions ==
 
@@ -235,15 +233,16 @@ Not to try it: Demo Mode shows sample results from your own posts. For real answ
 == Screenshots ==
 
 1. Dashboard: your AI Visibility Score, live bot activity and what works on your site.
-2. Citation Monitor: track questions people ask AI assistants. Sample results are clearly marked until you connect an AI provider.
-3. Bot Control: allow or block each AI bot by category or one by one. robots.txt rules are written for you.
-4. Bot Analytics: AI crawler visits over time and by bot, logged on your own server.
-5. AI Referrals: people who click through to your site from ChatGPT, Perplexity, Gemini, Claude and Copilot.
-6. Agent Control: choose which WordPress Abilities AI agents may use over MCP, with an activity log (WordPress 7.1+).
-7. llms.txt Generator: settings, live preview, copy and download.
-8. Content Scorer: every post scored for AI readability, lowest first.
-9. MCP for Agents: read-only tools that let AI agents query your published content.
-10. Settings: every module is free. Turn off what you don't need.
+2. Setup wizard: choose which AI bots may read your site, then add the questions you want AI answers to mention you for.
+3. Citation Monitor: track questions people ask AI assistants. Sample results are clearly marked until you connect an AI provider.
+4. Bot Control: allow or block each AI bot by category or one by one. robots.txt rules are written for you.
+5. Bot Analytics: AI crawler visits over time and by bot, logged on your own server.
+6. AI Referrals: people who click through to your site from ChatGPT, Perplexity, Gemini, Claude and Copilot.
+7. Agent Control: choose which WordPress Abilities AI agents may use over MCP, with an activity log (WordPress 7.1+).
+8. llms.txt Generator: settings, live preview, copy and download.
+9. Content Scorer: every post scored for AI readability, lowest first.
+10. MCP for Agents: read-only tools that let AI agents query your published content.
+11. Settings: every module is free. Turn off what you don't need.
 
 == Changelog ==
 
@@ -261,6 +260,7 @@ Trust and clarity release. No new modules; existing ones are safer, more honest 
 * Agent Control explains that its activity log needs WordPress 7.1 when the Abilities API is present but older.
 * Bot list: added OAI-SearchBot, Claude-SearchBot, Claude-User and Perplexity-User (now 30 bots). Google-Extended and Applebot-Extended are labelled as robots.txt rules, since they never visit.
 * Fixed text showing HTML codes such as `&#8217;`, `&hellip;` or `&gt;`: in post titles across the admin screens, in llms.txt and llms-full.txt, in the llms.txt preview (Copy and Download now save clean text) and in the Markdown preview. MCP tools return plain titles.
+* New setup wizard: choose which AI bots may read your site, then add the questions you want AI answers to mention you for. The old llms.txt steps are gone (the file is created automatically). "Strict" no longer blocks SEO tools. Run it again from Settings.
 * The llms.txt screen shows your current file as soon as it opens.
 * Clearer AI provider status when the WordPress AI Client has no provider connected.
 * The score and llms.txt-exclude boxes now appear only on post types where they apply (not on WooCommerce products).

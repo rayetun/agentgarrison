@@ -1143,39 +1143,50 @@
 		}
 	} );
 
-	// ── Onboarding Wizard ─────────────────────────────────────────────────────
+	// ── Onboarding Wizard (3 steps: AI bots → questions → done) ──────────────
 	var bwWizardStep = 1;
+	var BW_WIZARD_LAST = 3;
 
 	function bwWizardGoTo( step ) {
 		bwWizardStep = step;
 		$( '.ag-wizard-panel' ).removeClass( 'is-active' );
-		$( '.ag-wizard-panel[data-panel="' + step + '"]' ).addClass( 'is-active' );
+		var $panel = $( '.ag-wizard-panel[data-panel="' + step + '"]' ).addClass( 'is-active' );
 		$( '.ag-wizard-step' ).each( function () {
 			var s = parseInt( $( this ).data( 'step' ), 10 );
 			$( this ).toggleClass( 'is-active', s === step ).toggleClass( 'is-done', s < step );
 		} );
-		$( '.js-wizard-back' ).toggle( step > 1 && step < 4 );
-		$( '.js-wizard-next' ).toggle( step < 4 );
-		$( '.js-wizard-finish' ).toggle( step === 4 );
-		$( '.js-wizard-skip' ).toggle( step < 4 );
-		$( '.ag-wizard-footer' ).toggleClass( 'is-final', step === 4 );
+		$( '.js-wizard-back' ).prop( 'hidden', ! ( step > 1 && step < BW_WIZARD_LAST ) );
+		$( '.js-wizard-next' ).prop( 'hidden', step >= BW_WIZARD_LAST );
+		$( '.js-wizard-finish' ).prop( 'hidden', step !== BW_WIZARD_LAST );
+		$( '.js-wizard-skip' ).prop( 'hidden', step >= BW_WIZARD_LAST );
+		$( '.ag-wizard-footer' ).toggleClass( 'is-final', step === BW_WIZARD_LAST );
+		$panel.find( '.ag-wizard-title' ).attr( 'tabindex', '-1' ).trigger( 'focus' );
 	}
 
-	$( document ).on( 'click', '.ag-wizard-choice', function () {
+	$( document ).on( 'change', '.ag-wizard-choice input[type=radio]', function () {
 		$( '.ag-wizard-choice' ).removeClass( 'is-active' );
-		$( this ).addClass( 'is-active' );
-		$( this ).find( 'input[type=radio]' ).prop( 'checked', true );
+		$( this ).closest( '.ag-wizard-choice' ).addClass( 'is-active' );
+	} );
+
+	// A post-title idea fills the first empty question box.
+	$( document ).on( 'click', '.js-wizard-idea', function () {
+		var idea  = $( this ).data( 'idea' );
+		var $free = $( '.js-wizard-question' ).filter( function () { return ! $.trim( $( this ).val() ); } ).first();
+		if ( $free.length ) {
+			$free.val( idea ).trigger( 'focus' );
+			$( this ).prop( 'disabled', true );
+		}
 	} );
 
 	$( document ).on( 'click', '.js-wizard-next', function () {
 		var $btn = $( this );
-		$btn.prop( 'disabled', true );
 		var payload = { step: bwWizardStep };
 		if ( 1 === bwWizardStep ) {
 			payload.policy = $( 'input[name="bw_bot_policy"]:checked' ).val();
 		} else if ( 2 === bwWizardStep ) {
-			payload.context = $( '#ag-wizard-context' ).val();
+			payload.questions = $( '.js-wizard-question' ).map( function () { return $.trim( $( this ).val() ); } ).get();
 		}
+		$btn.prop( 'disabled', true );
 		bwPost( 'rayetun_ag_onboarding_step', payload, function () {
 			$btn.prop( 'disabled', false );
 			bwWizardGoTo( bwWizardStep + 1 );
@@ -1189,31 +1200,23 @@
 		if ( bwWizardStep > 1 ) { bwWizardGoTo( bwWizardStep - 1 ); }
 	} );
 
-	$( document ).on( 'click', '.js-wizard-generate', function () {
-		var $btn    = $( this );
-		var $status = $( '.js-wizard-generate-status' );
-		$btn.prop( 'disabled', true ).text( bwT( 'generating' ) );
-		bwPost( 'rayetun_ag_onboarding_step', { step: 3 }, function () {
-			$status.html( '<div class="ag-wizard-generate-icon">✅</div><p>Your llms.txt has been generated successfully!</p>' );
-			$btn.hide();
-		}, function () {
-			$btn.prop( 'disabled', false ).text( '⚡ Generate Now' );
-		} );
-	} );
+	function bwWizardClose() {
+		$( '#ag-wizard' ).fadeOut( 200 );
+		// Drop ?ag-setup=1 so a reload does not reopen the wizard.
+		if ( window.history && window.history.replaceState && /[?&]ag-setup=1/.test( window.location.search ) ) {
+			window.history.replaceState( null, '', window.location.href.replace( /([?&])ag-setup=1&?/, '$1' ).replace( /[?&]$/, '' ) );
+		}
+	}
 
 	$( document ).on( 'click', '.js-wizard-skip', function () {
-		bwPost( 'rayetun_ag_onboarding_skip', {}, function () {
-			$( '#ag-wizard' ).fadeOut( 200 );
-		} );
+		bwPost( 'rayetun_ag_onboarding_skip', {}, bwWizardClose, bwWizardClose );
 	} );
 
 	$( document ).on( 'click', '.js-wizard-finish', function () {
-		bwPost( 'rayetun_ag_onboarding_step', { step: 4 }, function () {
-			$( '#ag-wizard' ).fadeOut( 200 );
-			window.location.href = 'admin.php?page=agentgarrison';
-		}, function () {
-			$( '#ag-wizard' ).fadeOut( 200 );
-		} );
+		var target = $( this ).data( 'target' ) || 'admin.php?page=agentgarrison';
+		bwPost( 'rayetun_ag_onboarding_step', { step: BW_WIZARD_LAST }, function () {
+			window.location.href = target;
+		}, bwWizardClose );
 	} );
 
 	// ── Live Bot Activity feed (AJAX polling) ─────────────────────────────────
