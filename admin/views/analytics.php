@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 	<details class="agentgarrison-callout agentgarrison-callout--info agentgarrison-how-counted">
 		<summary><strong><?php esc_html_e( 'How these numbers are counted', 'agentgarrison' ); ?></strong></summary>
 		<ul>
-			<li><?php esc_html_e( 'A visit is counted when a request reaches WordPress with a known AI bot name in its user-agent. Bots name themselves, so these are claimed identities; visits that fail a reverse-DNS check are flagged as spoofed.', 'agentgarrison' ); ?></li>
+			<li><?php esc_html_e( 'A visit is counted when a request reaches WordPress with a known AI bot name in its user-agent. Bots name themselves, so these are claimed identities: anyone can send a GPTBot user-agent, and AgentGarrison does not yet check visits against the AI companies' published IP ranges.', 'agentgarrison' ); ?></li>
 			<li><?php esc_html_e( 'Pages served by a page cache or CDN without reaching WordPress are not counted, so real crawling can be higher than shown here.', 'agentgarrison' ); ?></li>
 			<li><?php esc_html_e( 'Repeat fetches of the same page by the same bot within an hour count once, so a crawler hammering one page does not inflate the total.', 'agentgarrison' ); ?></li>
 		</ul>
