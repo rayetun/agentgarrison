@@ -311,6 +311,12 @@
 		} );
 	} );
 
+	// Show the current file as soon as the llms.txt screen opens, instead of an
+	// empty "Click Regenerate" box when the file already exists.
+	if ( $( '.js-llms-preview' ).length && $( '.js-preview-llms' ).length ) {
+		$( '.js-preview-llms' ).first().trigger( 'click' );
+	}
+
 	// Copy llms.txt to clipboard.
 	$( document ).on( 'click', '.js-copy-llms', function () {
 		var $btn = $( this );

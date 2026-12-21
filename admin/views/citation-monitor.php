@@ -174,7 +174,7 @@ $rayetun_ag_cm_live_ready = Rayetun_AG_AI_Provider::is_available();
 				$rayetun_ag_ai_backend = Rayetun_AG_AI_Provider::active_backend();
 				$rayetun_ag_ai_ok      = 'none' !== $rayetun_ag_ai_backend;
 				?>
-				<div class="agentgarrison-callout agentgarrison-callout--<?php echo $rayetun_ag_ai_ok ? 'success' : 'info'; ?>" style="margin-bottom:16px;">
+				<div class="agentgarrison-callout agentgarrison-callout--prose agentgarrison-callout--<?php echo $rayetun_ag_ai_ok ? 'success' : 'info'; ?>" style="margin-bottom:16px;">
 					<?php echo $rayetun_ag_ai_ok ? '✅ ' : 'ℹ️ '; ?><?php echo esc_html( Rayetun_AG_AI_Provider::status_label() ); ?>
 					<?php if ( ! $rayetun_ag_ai_ok ) : ?>
 						<br><span style="font-size:12px;opacity:0.85;"><?php echo esc_html( Rayetun_AG_AI_Provider::core_diagnostic() ); ?></span>

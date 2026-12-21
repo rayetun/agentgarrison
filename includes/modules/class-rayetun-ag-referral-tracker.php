@@ -189,7 +189,7 @@ class Rayetun_AG_Referral_Tracker {
 		unset( $row );
 
 		foreach ( $top_pages as &$page ) {
-			$page['title'] = $page['post_id'] ? get_the_title( $page['post_id'] ) : $page['page_url'];
+			$page['title'] = $page['post_id'] ? Rayetun_AG_Content_Access::plain_title( $page['post_id'] ) : $page['page_url'];
 		}
 		unset( $page );
 

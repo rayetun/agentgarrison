@@ -99,7 +99,7 @@ class Rayetun_AG_AI_Provider {
 		try {
 			$supported = $builder->is_supported_for_text_generation();
 			if ( is_wp_error( $supported ) || ! $supported ) {
-				return __( 'A credential is connected, but no AI provider is registered for text generation yet. On Settings → Connectors, make sure a text-capable provider like Anthropic is connected, then reload.', 'agentgarrison' );
+				return __( 'The WordPress AI Client is available, but no text-capable AI provider is connected yet. On Settings → Connectors, connect one (for example Anthropic), then reload.', 'agentgarrison' );
 			}
 		} catch ( \Throwable $e ) {
 			return __( 'The AI Client is present but the capability check could not run.', 'agentgarrison' ) . ' (' . $e->getMessage() . ')';

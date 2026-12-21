@@ -147,7 +147,8 @@ class Rayetun_AG_Citation_Monitor {
 
 		foreach ( array_slice( $posts, 0, 4 ) as $i => $post ) {
 			$platform  = $platforms_list[ $i % count( $platforms_list ) ];
-			$excerpt   = get_the_excerpt( $post );
+			// Plain text: the view escapes it, so texturized entities would show literally.
+			$excerpt   = html_entity_decode( wp_strip_all_tags( get_the_excerpt( $post ) ), ENT_QUOTES, 'UTF-8' );
 			$snippet   = $excerpt
 				? '"' . wp_trim_words( $excerpt, 20, '…' ) . '"'
 				: '"' . wp_trim_words( wp_strip_all_tags( $post->post_content ), 20, '…' ) . '"';
@@ -387,7 +388,7 @@ class Rayetun_AG_Citation_Monitor {
 		foreach ( $results as $r ) {
 			$platform = $this->platforms[ $r['platform'] ]['label'] ?? ucfirst( $r['platform'] );
 			$color    = $this->platforms[ $r['platform'] ]['color'] ?? '#5C7880';
-			$title    = $r['post_id'] ? get_the_title( (int) $r['post_id'] ) : $r['cited_url'];
+			$title    = $r['post_id'] ? Rayetun_AG_Content_Access::plain_title( (int) $r['post_id'] ) : $r['cited_url'];
 			$rows    .= '<tr style="border-bottom:1px solid #E0E8EA;">'
 				. '<td style="padding:10px 12px;"><span style="display:inline-block;background:' . esc_attr( $color ) . ';color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;">' . esc_html( $platform ) . '</span></td>'
 				. '<td style="padding:10px 12px;font-size:13px;">' . esc_html( $r['keyword'] ) . '</td>'
@@ -686,7 +687,9 @@ class Rayetun_AG_Citation_Monitor {
 
 		// Attach post titles.
 		foreach ( $results as &$row ) {
-			$row['post_title'] = $row['post_id'] ? get_the_title( (int) $row['post_id'] ) : '';
+			// Plain text: the admin JS escapes it, so decode WordPress's texturized
+			// entities first (otherwise "Beginner&#8217;s" shows literally).
+			$row['post_title'] = $row['post_id'] ? Rayetun_AG_Content_Access::plain_title( (int) $row['post_id'] ) : '';
 		}
 		unset( $row );
 

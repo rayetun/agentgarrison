@@ -256,7 +256,7 @@ class Rayetun_AG_MCP {
 			}
 			$results[] = array(
 				'id'      => $post->ID,
-				'title'   => get_the_title( $post ),
+				'title'   => Rayetun_AG_Content_Access::plain_title( $post ),
 				'url'     => get_permalink( $post ),
 				'excerpt' => wp_strip_all_tags( get_the_excerpt( $post ) ),
 			);
@@ -292,7 +292,7 @@ class Rayetun_AG_MCP {
 		}
 
 		return array(
-			'title'    => get_the_title( $post ),
+			'title'    => Rayetun_AG_Content_Access::plain_title( $post ),
 			'url'      => get_permalink( $post ),
 			'markdown' => $markdown,
 		);
@@ -311,7 +311,7 @@ class Rayetun_AG_MCP {
 				continue;
 			}
 			$recent[] = array(
-				'title' => get_the_title( $post ),
+				'title' => Rayetun_AG_Content_Access::plain_title( $post ),
 				'url'   => get_permalink( $post ),
 			);
 		}

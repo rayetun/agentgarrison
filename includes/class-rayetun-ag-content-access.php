@@ -64,4 +64,17 @@ class Rayetun_AG_Content_Access {
 	public static function is_exposable( $post ) {
 		return self::is_public( $post ) && ! self::is_excluded( $post );
 	}
+
+	/**
+	 * A post title as plain text, for data rather than HTML: JSON for the admin
+	 * screens (which escape it themselves), MCP responses and AI prompts.
+	 * get_the_title() returns texturized HTML entities ("&#8217;"), which then
+	 * showed literally once escaped again.
+	 *
+	 * @param int|WP_Post $post Post.
+	 * @return string
+	 */
+	public static function plain_title( $post ) {
+		return html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' );
+	}
 }

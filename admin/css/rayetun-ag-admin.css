@@ -1844,3 +1844,14 @@ body[class*="page_agentgarrison"] #wpbody-content .error {
 .agentgarrison-checklist-more { margin-top: 6px; }
 .agentgarrison-checklist-more > summary { cursor: pointer; padding: 8px 0; list-style: none; }
 .agentgarrison-checklist-more > summary::-webkit-details-marker { display: none; }
+
+/* Dashboard: the compatibility panel spans the full grid width. */
+.agentgarrison-compat-card { grid-column: 1 / -1; }
+.agentgarrison-compat { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); column-gap: 28px; row-gap: 12px; }
+.agentgarrison-compat li { align-items: flex-start; }
+.agentgarrison-compat__state { min-width: 84px; padding-top: 1px; }
+
+/* Callouts with a paragraph of text read as a block, not flex columns. */
+.agentgarrison-demo-banner,
+.agentgarrison-callout--prose { display: block; line-height: 1.55; }
+.agentgarrison-demo-banner strong { margin-right: 4px; }

@@ -389,10 +389,10 @@ class Rayetun_AG_Markdown_Agents {
 		wp_reset_postdata();
 
 		wp_send_json_success( array(
-			'title'   => get_the_title( $preview_post ),
+			'title'   => Rayetun_AG_Content_Access::plain_title( $preview_post ),
 			'url'     => $this->discovery_url( $preview_post ),
 			'tokens'  => (int) ceil( strlen( $markdown ) / 4 ),
-			'preview' => esc_textarea( $markdown ),
+			'preview' => $markdown, // Raw text; the admin JS inserts it with .text().
 		) );
 	}
 }

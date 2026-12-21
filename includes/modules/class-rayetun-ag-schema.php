@@ -1035,7 +1035,7 @@ class Rayetun_AG_Schema {
 
 		wp_send_json_success( array(
 			'json'  => wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ),
-			'title' => get_the_title( $post ),
+			'title' => Rayetun_AG_Content_Access::plain_title( $post ),
 		) );
 	}
 
@@ -1121,7 +1121,7 @@ class Rayetun_AG_Schema {
 		}
 
 		wp_send_json_success( array(
-			'title'            => get_the_title( $post ),
+			'title'            => Rayetun_AG_Content_Access::plain_title( $post ),
 			'node_count'       => count( $graph ),
 			'types'            => $types_found,
 			'recommendations'  => $recommendations,

@@ -83,7 +83,7 @@ $rayetun_ag_evt_count = $rayetun_ag_agent->get_event_count();
 		foreach ( $rayetun_ag_grouped as $rayetun_ag_group => $rayetun_ag_group_abilities ) :
 			$rayetun_ag_cat_rule  = $rayetun_ag_agent->category_rule( $rayetun_ag_group );
 			$rayetun_ag_cat_count = count( $rayetun_ag_group_abilities );
-			$rayetun_ag_cat_label = ucfirst( $rayetun_ag_group );
+			$rayetun_ag_cat_label = 'agentgarrison' === $rayetun_ag_group ? 'AgentGarrison' : ucfirst( $rayetun_ag_group );
 		?>
 	<div class="agentgarrison-card agentgarrison-bot-category js-exposure-managed" data-category="<?php echo esc_attr( $rayetun_ag_group ); ?>"
 		style="<?php echo ! empty( $rayetun_ag_ac['manage_exposure'] ) ? '' : 'display:none;'; ?>">

@@ -204,6 +204,36 @@ if ( empty( $rayetun_ag_bc['categories'] ) || ! is_array( $rayetun_ag_bc['catego
 $rayetun_ag_bc['categories']['ai_trainer'] = 'block';
 update_option( 'rayetun_ag_bot_settings', $rayetun_ag_bc );
 
+// ---------------------------------------------------------------------------
+// Agent Control: show the exposure controls, plus a few sample agent actions
+// (on a real site these are recorded from WordPress 7.1's execution hook).
+// ---------------------------------------------------------------------------
+if ( class_exists( 'Rayetun_AG_Agent_Control' ) && defined( 'Rayetun_AG_Agent_Control::OPTION' ) ) {
+	$rayetun_ag_ac = (array) get_option( Rayetun_AG_Agent_Control::OPTION, array() );
+	$rayetun_ag_ac['manage_exposure'] = true;
+	$rayetun_ag_ac['expose_enabled']  = true;
+	update_option( Rayetun_AG_Agent_Control::OPTION, $rayetun_ag_ac );
+
+	$rayetun_ag_events = $wpdb->prefix . Rayetun_AG_DB::AGENT_EVENTS_TABLE;
+	foreach ( array(
+		array( 'agentgarrison/search-content', 'mcp', 'success', 'query: "cold brew ratio"', 40 ),
+		array( 'agentgarrison/get-page-markdown', 'mcp', 'success', 'post: Cold Brew Concentrate in 18 Hours', 38 ),
+		array( 'agentgarrison/get-site-overview', 'mcp', 'success', '', 26 ),
+		array( 'core/get-site-info', 'mcp', 'success', '', 25 ),
+		array( 'agentgarrison/search-content', 'mcp', 'success', 'query: "best cafés in Leeds"', 9 ),
+		array( 'core/get-user-info', 'mcp', 'error', 'Not permitted for this user', 7 ),
+	) as $rayetun_ag_e ) {
+		$wpdb->insert( $rayetun_ag_events, array( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			'ability'    => $rayetun_ag_e[0],
+			'actor_id'   => 0,
+			'source'     => $rayetun_ag_e[1],
+			'result'     => $rayetun_ag_e[2],
+			'detail'     => $rayetun_ag_e[3],
+			'created_at' => gmdate( 'Y-m-d H:i:s', time() - $rayetun_ag_e[4] * HOUR_IN_SECONDS ),
+		) );
+	}
+}
+
 // Refresh cached numbers so the first paint is correct.
 flush_rewrite_rules( false );
 // Same as clicking "Regenerate Now" on the llms.txt screen. The health check is
@@ -211,6 +241,11 @@ flush_rewrite_rules( false );
 if ( class_exists( 'Rayetun_AG_Llms_Txt' ) && method_exists( 'Rayetun_AG_Llms_Txt', 'generate' ) ) {
 	delete_transient( 'rayetun_ag_llms_cache' );
 	Rayetun_AG_Llms_Txt::get_instance()->generate();
+	// After generate(): it saves its in-memory settings, which would overwrite this.
+	$rayetun_ag_ls                 = (array) get_option( 'rayetun_ag_llms_settings', array() );
+	$rayetun_ag_ls['site_context'] = 'Northwind Coffee Journal publishes tested home-brewing guides (pour-over, French press, cold brew, espresso) and independent café reviews from Leeds.';
+	update_option( 'rayetun_ag_llms_settings', $rayetun_ag_ls );
+	delete_transient( 'rayetun_ag_llms_cache' );
 }
 if ( class_exists( 'Rayetun_AG_Visibility_Score' ) && method_exists( 'Rayetun_AG_Visibility_Score', 'calculate_and_cache' ) ) {
 	Rayetun_AG_Visibility_Score::get_instance()->calculate_and_cache();

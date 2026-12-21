@@ -362,7 +362,7 @@ class Rayetun_AG_Content_Scorer {
 			$score = (int) get_post_meta( $post->ID, '_rayetun_ag_ai_score', true );
 			$items[] = array(
 				'id'        => $post->ID,
-				'title'     => get_the_title( $post ),
+				'title'     => Rayetun_AG_Content_Access::plain_title( $post ),
 				'edit_link' => get_edit_post_link( $post->ID, 'raw' ),
 				'score'     => $score,
 				'type'      => $post->post_type,

@@ -249,9 +249,9 @@ class Rayetun_AG_Llms_Txt {
 		$date    = get_the_date( 'Y-m-d', $post );
 		$author  = get_the_author_meta( 'display_name', $post->post_author );
 		$content = wp_strip_all_tags( $post->post_content );
-		$excerpt = get_the_excerpt( $post );
+		$excerpt = html_entity_decode( wp_strip_all_tags( get_the_excerpt( $post ) ), ENT_QUOTES, 'UTF-8' );
 
-		$md  = "# {$title}\n\n";
+		$md  ="# {$title}\n\n";
 		$md .= "> **URL:** {$url}  \n";
 		$md .= "> **Published:** {$date}  \n";
 		$md .= "> **Author:** {$author}\n\n";
@@ -341,7 +341,7 @@ class Rayetun_AG_Llms_Txt {
 	 */
 	private function format_link_line( $title, $url, $description = '' ) {
 		// Square brackets break markdown link text; strip them from the title.
-		$title = trim( str_replace( array( '[', ']' ), '', wp_strip_all_tags( (string) $title ) ) );
+		$title = trim( str_replace( array( '[', ']' ), '', html_entity_decode( wp_strip_all_tags( (string) $title ), ENT_QUOTES, 'UTF-8' ) ) );
 		if ( '' === $title ) {
 			$title = $url;
 		}
@@ -349,7 +349,8 @@ class Rayetun_AG_Llms_Txt {
 
 		if ( '' !== trim( (string) $description ) ) {
 			// Collapse whitespace/newlines so the description stays on one line.
-			$description = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $description ) ) );
+			// llms.txt is plain text: decode entities such as the &hellip; wp_trim_words() adds.
+			$description = trim( preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( $description ), ENT_QUOTES, 'UTF-8' ) ) );
 			if ( '' !== $description ) {
 				$line .= ': ' . $description;
 			}
@@ -774,7 +775,9 @@ class Rayetun_AG_Llms_Txt {
 		Rayetun_AG_Visibility_Score::invalidate();
 		wp_send_json_success( array(
 			'message' => __( 'llms.txt regenerated.', 'agentgarrison' ),
-			'preview' => esc_textarea( $content ),
+			// Raw text: the admin JS inserts it with .text() and copies/downloads it as-is,
+			// so escaping here showed (and saved) literal &gt; and &#039;.
+			'preview' => $content,
 		) );
 	}
 
@@ -783,7 +786,7 @@ class Rayetun_AG_Llms_Txt {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Forbidden', 'agentgarrison' ) ), 403 );
 		}
-		wp_send_json_success( array( 'preview' => esc_textarea( $this->generate() ) ) );
+		wp_send_json_success( array( 'preview' => $this->generate() ) ); // Raw text; see handle_regenerate().
 	}
 
 	/**
@@ -811,7 +814,7 @@ class Rayetun_AG_Llms_Txt {
 			'suppress_filters' => false,
 		) );
 		foreach ( $posts as $summary_post ) {
-			$titles[] = get_the_title( $summary_post );
+			$titles[] = Rayetun_AG_Content_Access::plain_title( $summary_post );
 		}
 
 		$prompt = sprintf(
@@ -970,8 +973,7 @@ class Rayetun_AG_Llms_Txt {
 			wp_send_json_error( array( 'message' => __( 'Forbidden', 'agentgarrison' ) ), 403 );
 		}
 		$result = $this->validate();
-		// Escape the raw content for safe transport to the textarea/clipboard.
-		$result['content'] = esc_textarea( $result['content'] );
+		// Content stays raw: the admin JS inserts it with .text() and copies it as-is.
 		wp_send_json_success( $result );
 	}
 
