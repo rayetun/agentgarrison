@@ -64,12 +64,11 @@ Let AI agents *query* your published content over the Model Context Protocol, us
 
 * **Auto-generated at `/llms.txt` and `/llms-full.txt`** — always up to date, no manual editing. `/llms-full.txt` includes the full text of each listed page. Password-protected, private and draft content is never included
 * **Customisable site context** — write one sentence describing your site; AI models use it when answering questions about your topic
-* **Spec-compliant output** — proper Markdown with an H1 title, summary blockquote, and `[name](url)` hyperlink lists, exactly as the llms.txt standard (llmstxt.org) requires
-* **Excluded section** — pages you exclude are listed in their own section so AI models know they're deliberately hidden
+* **Spec-compliant output** — H1 title, summary blockquote and `[name](url)` link lists, as llmstxt.org specifies
 * **Health check** — AgentGarrison pings your llms.txt every 12 hours and alerts you on the dashboard if it returns an error or goes stale
 * **Auto-respects Yoast and Rank Math noindex** — noindexed pages are automatically excluded
 * **robots.txt discovery line** — automatically adds `Llms-txt:` to your robots.txt
-* **Custom additions** — append your own links or sections (docs, pricing, partner sites) to the end of the auto-generated file, or switch on full manual override to write the entire file yourself
+* **Custom additions** — append your own links or sections, or write the whole file yourself
 * **Validator & insights** — checks your file against the spec and shows file size, estimated tokens, and the included/excluded page breakdown
 * **Static file option (opt-in)** — for hosts that 404 the virtual file (e.g. WP Engine), optionally write a real llms.txt to your web root; off by default
 
@@ -79,11 +78,11 @@ Let AI agents *query* your published content over the Model Context Protocol, us
 
 Serve clean, token-efficient Markdown to AI agents on your normal URLs. Runs entirely on your own site, free, on any host. Off by default; enable it in Settings, Modules.
 
-* **HTTP content negotiation**: when an agent requests a page with `Accept: text/markdown`, AgentGarrison returns Markdown instead of HTML on the same canonical URL (the correct way, not a separate `.md` suffix that ignores the header). Roughly 5 to 6 times fewer tokens.
+* **HTTP content negotiation**: a request with `Accept: text/markdown` gets Markdown instead of HTML on the same URL. Roughly 5 to 6 times fewer tokens.
 * **Discovery**: adds a `<link rel="alternate" type="text/markdown">` tag and `Link` header, plus a bookmarkable `?rayetun_ag_md=1` URL, so agents can find the Markdown version.
 * **YAML frontmatter**: optional title, URL, date, author, image, categories, and tags.
 * **`X-Markdown-Tokens` header**: lets agents budget context before reading.
-* **Dependency-free conversion**: a built-in HTML to Markdown converter (no external library) that preserves headings, lists, links, images, blockquotes, and code.
+* **Dependency-free conversion**: keeps headings, lists, links, images, quotes and code.
 * **Respects your exclusions**: honours the same per-post "exclude from llms.txt" flag, and sends `Vary: Accept` so caches stay correct.
 
 ---
@@ -93,8 +92,8 @@ Serve clean, token-efficient Markdown to AI agents on your normal URLs. Runs ent
 A Gutenberg block for question-and-answer content, designed to be extraction-friendly for AI engines.
 
 * **Native collapsible block**: readers see a clean, accessible question they can expand, built on the standard HTML `<details>` element (no JavaScript required on the front end).
-* **Automatic FAQ structured data**: the block's markup is picked up by AgentGarrison's Schema module and emitted as FAQPage JSON-LD, the format AI assistants and search engines pull answers from. One emitter, no duplicate schema.
-* **No build tooling, no bloat**: a lightweight, dependency-free block. Enabled by default and completely invisible until you add one.
+* **Automatic FAQ structured data**: the Schema module emits it as FAQPage JSON-LD, with no duplicate schema.
+* **Lightweight**: no dependencies, and invisible until you add one.
 
 ---
 
@@ -107,7 +106,7 @@ Know exactly which AI systems are crawling your site, how often, and which pages
 * **Honest counts** — pages a cache or CDN serves without reaching WordPress are not counted, and repeat fetches within an hour count once, so the numbers are a floor, not inflated
 * **Flood-safe** — per-minute write limits and table size caps keep a misbehaving crawler from filling your database
 * **Traffic spike alerts** — email notification when any bot's 24-hour visit rate is 3× above its 7-day baseline
-* **Interactive charts** — timeline and donut charts (Chart.js, bundled locally) show bot traffic trends over 7, 30, and 90-day windows
+* **Charts** — timeline and donut charts over 7, 30 and 90 days (Chart.js, bundled locally)
 * **Top pages table** — see exactly which of your pages AI bots are targeting most
 * **CSV export** — download your raw bot visit data for further analysis
 
@@ -143,7 +142,7 @@ Scores appear in a sidebar box when editing posts and pages, an "AI Score" post 
 Help AI models and Google understand your content with a connected JSON-LD `@graph` — nodes linked by `@id` the way Yoast and Rank Math do it, which LLMs parse best.
 
 * **Article** — applied to posts, pages, and custom post types
-* **Product** — price, availability, SKU, and ratings for WooCommerce products
+* **Product** — price, availability, SKU and ratings for WooCommerce
 * **FAQPage** — auto-detected from question headings, paragraphs, and `<details>/<summary>` blocks, no shortcodes needed
 * **HowTo** — auto-detected from "How to" titles with an ordered step list
 * **BreadcrumbList** — generated from page hierarchy or primary category
@@ -151,8 +150,8 @@ Help AI models and Google understand your content with a connected JSON-LD `@gra
 * **Speakable** — marks the title and intro for voice assistants and AI answer extraction
 * **LocalBusiness** — optional node with business type, address, geo, hours, and price range for sites with a physical location
 * **Organization** — declare your brand, URL, description, and logo once; it appears site-wide
-* **Author (Person)** — structured author data linked to articles, with optional credentials (job title, expertise, profile links) from the user profile
-* **Trust & Editorial signals (E-E-A-T)** — publishingPrinciples, ethicsPolicy, correctionsPolicy, ownership/funding, founding date, and official profile links (sameAs), plus per-post "reviewed by / last reviewed" — the trust signals AI engines and Google use to decide whether to cite you
+* **Author (Person)** — linked to articles, with optional job title, expertise and profile links
+* **Trust signals (E-E-A-T)** — editorial policies, ownership, founding date, official profiles (sameAs), and per-post "reviewed by / last reviewed"
 * **Per-post control** — a Schema metabox lets you exclude any post, disable specific types, or set a content reviewer, with a live JSON-LD preview
 * **Preview and validator** — see the full `@graph` for any post, check which types are emitted and which recommended properties are missing, with a link to Google's Rich Results Test
 
@@ -353,7 +352,5 @@ Sent when: only when a Perplexity API key is saved and a citation scan runs (on 
 Service URL: https://www.perplexity.ai
 Terms of Service: https://www.perplexity.ai/hub/legal/terms-of-service
 Privacy Policy: https://www.perplexity.ai/hub/legal/privacy-policy
-
-On WordPress 7.0+, if you have configured an AI provider (such as Anthropic / Claude) under Settings → Connectors, the Citation Monitor uses the built-in WordPress core AI Client instead of the direct API calls above. WordPress core manages the credential and the outbound request in that case.
 
 Without any AI provider or API key, the Citation Monitor runs in Demo Mode and generates example citations from your own posts — no external requests are made.
