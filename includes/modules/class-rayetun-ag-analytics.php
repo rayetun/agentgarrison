@@ -77,6 +77,11 @@ class Rayetun_AG_Analytics {
 			return;
 		}
 		foreach ( $decoded['bots'] as $bot ) {
+			// robots.txt-only tokens (Google-Extended, Applebot-Extended) never
+			// appear as a visitor's user-agent, so they are not matched in traffic.
+			if ( ! empty( $bot['token_only'] ) ) {
+				continue;
+			}
 			$this->bots_index[ strtolower( $bot['user_agent'] ) ] = $bot;
 		}
 	}
@@ -171,6 +176,10 @@ class Rayetun_AG_Analytics {
 		);
 
 		if ( ! $row ) {
+			// New rows only within the flood budget; existing rows still update.
+			if ( ! Rayetun_AG_DB::write_allowed( 'unknown_agents', 120 ) ) {
+				return;
+			}
 			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$table,
 				array(
@@ -242,6 +251,11 @@ class Rayetun_AG_Analytics {
 			return;
 		}
 
+		// Flood guard: a burst of spoofed bot requests cannot grow the table without limit.
+		if ( ! Rayetun_AG_DB::write_allowed( 'bot_visits', 300 ) ) {
+			return;
+		}
+
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$table,
 			array(
@@ -284,6 +298,11 @@ class Rayetun_AG_Analytics {
 				$unknown
 			)
 		);
+
+		// Hard ceilings on the event logs, on top of the retention window, so a
+		// long flood between two cleanups cannot leave an oversized table behind.
+		Rayetun_AG_DB::cap_rows( Rayetun_AG_DB::BOT_VISITS_TABLE, 200000 );
+		Rayetun_AG_DB::cap_rows( Rayetun_AG_DB::REFERRALS_TABLE, 100000 );
 	}
 
 	public function check_traffic_spikes() {

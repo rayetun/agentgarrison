@@ -14,11 +14,13 @@ class Rayetun_AG_Referral_Tracker {
 	private static $instance = null;
 
 	private $platforms = array(
-		'chatgpt'    => array( 'label' => 'ChatGPT', 'hosts' => array( 'chatgpt.com', 'chat.openai.com' ), 'utm' => array( 'chatgpt', 'openai' ) ),
-		'perplexity' => array( 'label' => 'Perplexity', 'hosts' => array( 'perplexity.ai' ), 'utm' => array( 'perplexity' ) ),
-		'gemini'     => array( 'label' => 'Gemini', 'hosts' => array( 'gemini.google.com' ), 'utm' => array( 'gemini' ) ),
-		'claude'     => array( 'label' => 'Claude', 'hosts' => array( 'claude.ai' ), 'utm' => array( 'claude', 'anthropic' ) ),
-		'copilot'    => array( 'label' => 'Copilot', 'hosts' => array( 'copilot.microsoft.com' ), 'utm' => array( 'copilot' ) ),
+		// ChatGPT tags outbound links with utm_source=chatgpt.com, so clicks that arrive
+		// without a Referer header are still caught. Each platform lists both forms.
+		'chatgpt'    => array( 'label' => 'ChatGPT', 'hosts' => array( 'chatgpt.com', 'chat.openai.com' ), 'utm' => array( 'chatgpt.com', 'chatgpt', 'openai' ) ),
+		'perplexity' => array( 'label' => 'Perplexity', 'hosts' => array( 'perplexity.ai' ), 'utm' => array( 'perplexity.ai', 'perplexity' ) ),
+		'gemini'     => array( 'label' => 'Gemini', 'hosts' => array( 'gemini.google.com' ), 'utm' => array( 'gemini.google.com', 'gemini' ) ),
+		'claude'     => array( 'label' => 'Claude', 'hosts' => array( 'claude.ai' ), 'utm' => array( 'claude.ai', 'claude', 'anthropic' ) ),
+		'copilot'    => array( 'label' => 'Copilot', 'hosts' => array( 'copilot.microsoft.com' ), 'utm' => array( 'copilot.microsoft.com', 'copilot' ) ),
 	);
 
 	public static function get_instance() {
@@ -61,6 +63,10 @@ class Rayetun_AG_Referral_Tracker {
 		$post_id  = get_queried_object_id();
 		$dedupe   = 'rayetun_ag_ref_' . md5( $ip . $platform . $post_id );
 		if ( get_transient( $dedupe ) ) {
+			return;
+		}
+		// Referrers are easy to fake: cap writes per minute before creating anything.
+		if ( ! Rayetun_AG_DB::write_allowed( 'referrals', 120 ) ) {
 			return;
 		}
 		set_transient( $dedupe, 1, 30 * MINUTE_IN_SECONDS );

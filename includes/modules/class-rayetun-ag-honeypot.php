@@ -105,6 +105,20 @@ class Rayetun_AG_Honeypot {
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 		$ip = $this->get_ip();
 
+		// One logged catch per address per hour, inside the per-minute flood budget,
+		// so hammering the trap URL cannot fill the table.
+		$recent = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				'SELECT id FROM %i WHERE honeypot = 1 AND ip_address = %s AND visited_at > %s LIMIT 1',
+				$table,
+				$ip,
+				gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS )
+			)
+		);
+		if ( $recent || ! Rayetun_AG_DB::write_allowed( 'honeypot', 60 ) ) {
+			return;
+		}
+
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$table,
 			array(
@@ -120,8 +134,9 @@ class Rayetun_AG_Honeypot {
 			array( '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s' )
 		);
 
-		// Track the offending IP for the optional soft-block.
-		if ( $ip && 'unknown' !== $ip ) {
+		// Track the offending IP for the optional soft-block. Behind a proxy the
+		// address is shared, so it is logged but never added to the block list.
+		if ( $ip && 'unknown' !== $ip && ! self::behind_proxy() ) {
 			$blocked = (array) get_option( 'rayetun_ag_honeypot_blocked_ips', array() );
 			if ( ! in_array( $ip, $blocked, true ) ) {
 				$blocked[] = $ip;
@@ -167,7 +182,9 @@ class Rayetun_AG_Honeypot {
 		if ( empty( $this->settings['auto_block'] ) ) {
 			return;
 		}
-		if ( is_admin() || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) {
+		// Never block the owner, the login page, admin, AJAX, REST or cron, and never
+		// block behind a proxy/CDN where the address belongs to many visitors.
+		if ( $this->is_exempt_request() || self::behind_proxy() ) {
 			return;
 		}
 		$ip = $this->get_ip();
@@ -188,6 +205,43 @@ class Rayetun_AG_Honeypot {
 		return isset( $_SERVER['REMOTE_ADDR'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
 			: 'unknown';
+	}
+
+	/**
+	 * True when the request arrived through a proxy or CDN (Cloudflare, a load
+	 * balancer, a host's caching layer). REMOTE_ADDR is then the proxy's address,
+	 * shared by many visitors, so blocking it would block real people.
+	 *
+	 * @return bool
+	 */
+	public static function behind_proxy() {
+		foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_CF_RAY', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_FORWARDED', 'HTTP_TRUE_CLIENT_IP' ) as $header ) {
+			if ( ! empty( $_SERVER[ $header ] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Requests the soft-block must never touch, so the owner can always log in and
+	 * WordPress's own machinery keeps working.
+	 *
+	 * @return bool
+	 */
+	private function is_exempt_request() {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return true;
+		}
+		$script = isset( $GLOBALS['pagenow'] ) ? (string) $GLOBALS['pagenow'] : '';
+		if ( in_array( $script, array( 'wp-login.php', 'wp-register.php', 'xmlrpc.php' ), true ) ) {
+			return true;
+		}
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		if ( false !== strpos( $uri, '/wp-login.php' ) || false !== strpos( $uri, '/wp-json/' ) ) {
+			return true;
+		}
+		return is_user_logged_in();
 	}
 
 	// -------------------------------------------------------------------------
