@@ -130,7 +130,7 @@
 		$btn.prop( 'disabled', true ).text( 'Importing...' );
 		bwPost( 'rayetun_ag_import_robots_txt', {}, function ( data ) {
 			$btn.closest( '.agentgarrison-callout' ).html(
-				'<span style="color:#2E7D32">✅ ' + data.message + '</span>'
+				'<span style="color:#2E7D32">✅ ' + bwEsc( data.message ) + '</span>'
 			);
 		}, function ( data ) {
 			$btn.prop( 'disabled', false ).text( 'Import Now' );
@@ -580,9 +580,9 @@
 				$tbody.append(
 					'<tr>' +
 					'<td>' + $( '<a>' ).attr( 'href', item.edit_link ).text( item.title ).prop( 'outerHTML' ) + '</td>' +
-					'<td><span class="agentgarrison-badge">' + item.type + '</span></td>' +
-					'<td><span class="agentgarrison-score-pill ' + cls + '">' + item.score + '</span></td>' +
-					'<td><button class="agentgarrison-btn agentgarrison-btn--sm js-rescore" data-id="' + item.id + '">Re-score</button></td>' +
+					'<td><span class="agentgarrison-badge">' + bwEsc( item.type ) + '</span></td>' +
+					'<td><span class="agentgarrison-score-pill ' + cls + '">' + parseInt( item.score, 10 ) + '</span></td>' +
+					'<td><button class="agentgarrison-btn agentgarrison-btn--sm js-rescore" data-id="' + parseInt( item.id, 10 ) + '">Re-score</button></td>' +
 					'</tr>'
 				);
 			} );
@@ -1019,13 +1019,19 @@
 	$( document ).on( 'click', '.js-save-api-keys', function () {
 		var $btn = $( this );
 		$btn.prop( 'disabled', true );
+		var remove = [];
+		$( '.js-remove-key:checked' ).each( function () { remove.push( $( this ).data( 'key' ) ); } );
 		bwPost( 'rayetun_ag_save_api_keys', {
 			anthropic:  $( '#ag-cm-anthropic' ).val(),
 			openai:     $( '#ag-cm-openai' ).val(),
 			perplexity: $( '#ag-cm-perplexity' ).val(),
+			remove:     remove,
 		}, function ( data ) {
 			$btn.prop( 'disabled', false );
 			showStatus( $( '.js-api-status' ), data.message );
+			// Reload so the "Saved — ends in …" hints reflect the new state; typed
+			// keys are cleared from the fields either way.
+			window.setTimeout( function () { window.location.reload(); }, 900 );
 		}, function ( data ) {
 			$btn.prop( 'disabled', false );
 			showStatus( $( '.js-api-status' ), data.message, true );

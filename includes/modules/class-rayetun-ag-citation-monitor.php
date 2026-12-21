@@ -15,6 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Rayetun_AG_Citation_Monitor {
 
+	/** Most questions a site can track; each is one AI request per provider per scan. */
+	const MAX_QUESTIONS = 25;
+
+	/** Longest question accepted, in characters. */
+	const MAX_QUESTION_LENGTH = 200;
+
 	private static $instance = null;
 
 	private $platforms = array(
@@ -607,8 +613,25 @@ class Rayetun_AG_Citation_Monitor {
 		if ( ! $keyword ) {
 			wp_send_json_error( array( 'message' => __( 'Keyword cannot be empty.', 'agentgarrison' ) ) );
 		}
+		if ( mb_strlen( $keyword ) > self::MAX_QUESTION_LENGTH ) {
+			wp_send_json_error( array(
+				/* translators: %d: maximum number of characters */
+				'message' => sprintf( __( 'Keep questions under %d characters.', 'agentgarrison' ), self::MAX_QUESTION_LENGTH ),
+			) );
+		}
 		global $wpdb;
 		$table = $wpdb->prefix . Rayetun_AG_DB::CITATION_KEYWORDS_TABLE;
+
+		// Each question is one paid AI request per provider on every scan, so cap
+		// them to keep the owner's provider bill predictable.
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( $count >= self::MAX_QUESTIONS ) {
+			wp_send_json_error( array(
+				/* translators: %d: maximum number of tracked questions */
+				'message' => sprintf( __( 'You can track up to %d questions. Remove one to add another.', 'agentgarrison' ), self::MAX_QUESTIONS ),
+			) );
+		}
+
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$table,
 			array( 'keyword' => $keyword, 'added_at' => current_time( 'mysql', true ) ),
@@ -750,11 +773,19 @@ class Rayetun_AG_Citation_Monitor {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Forbidden', 'agentgarrison' ) ), 403 );
 		}
-		$keys = array(
-			'anthropic'  => sanitize_text_field( wp_unslash( $_POST['anthropic'] ?? '' ) ),
-			'openai'     => sanitize_text_field( wp_unslash( $_POST['openai'] ?? '' ) ),
-			'perplexity' => sanitize_text_field( wp_unslash( $_POST['perplexity'] ?? '' ) ),
-		);
+		// Saved keys are never sent back to the browser, so a blank field means
+		// "keep what is saved". A key changes only when a new one is typed, and is
+		// deleted only when its Remove box is ticked.
+		$keys   = wp_parse_args( (array) get_option( 'rayetun_ag_citation_api_keys', array() ), array( 'anthropic' => '', 'openai' => '', 'perplexity' => '' ) );
+		$remove = isset( $_POST['remove'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['remove'] ) ) : array();
+		foreach ( array( 'anthropic', 'openai', 'perplexity' ) as $provider ) {
+			$typed = sanitize_text_field( wp_unslash( $_POST[ $provider ] ?? '' ) );
+			if ( in_array( $provider, $remove, true ) ) {
+				$keys[ $provider ] = '';
+			} elseif ( '' !== $typed ) {
+				$keys[ $provider ] = $typed;
+			}
+		}
 		update_option( 'rayetun_ag_citation_api_keys', $keys );
 		wp_send_json_success( array( 'message' => __( 'API keys saved.', 'agentgarrison' ) ) );
 	}

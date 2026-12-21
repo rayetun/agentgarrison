@@ -174,21 +174,34 @@ $rayetun_ag_cm_live_ready = Rayetun_AG_AI_Provider::is_available();
 					<?php esc_html_e( 'These optional keys let AgentGarrison query OpenAI or Perplexity directly on sites without the WordPress core AI Client. If you have connected a provider under Settings → Connectors (such as Anthropic / Claude), that is used automatically and you do not need to enter anything here. Keys are stored in your database and never shared.', 'agentgarrison' ); ?>
 				</p>
 
+				<?php
+				// Saved keys are never printed into the page, not even into a password
+				// field. A blank field keeps the saved key; "Remove" deletes it.
+				$rayetun_ag_key_fields = array(
+					'anthropic'  => array( __( 'Anthropic (Claude) API Key', 'agentgarrison' ), 'sk-ant-...' ),
+					'openai'     => array( __( 'OpenAI API Key', 'agentgarrison' ), 'sk-...' ),
+					'perplexity' => array( __( 'Perplexity API Key', 'agentgarrison' ), 'pplx-...' ),
+				);
+				foreach ( $rayetun_ag_key_fields as $rayetun_ag_kid => $rayetun_ag_kf ) :
+					$rayetun_ag_saved = (string) $rayetun_ag_cm_keys[ $rayetun_ag_kid ];
+					$rayetun_ag_ph    = '' !== $rayetun_ag_saved
+						/* translators: %s: last four characters of the saved API key */
+						? sprintf( __( 'Saved — ends in …%s. Type a new key to replace it.', 'agentgarrison' ), substr( $rayetun_ag_saved, -4 ) )
+						: $rayetun_ag_kf[1];
+					?>
 				<div class="agentgarrison-field">
-					<label class="agentgarrison-label" for="ag-cm-anthropic"><?php esc_html_e( 'Anthropic (Claude) API Key', 'agentgarrison' ); ?></label>
-					<input type="password" id="ag-cm-anthropic" class="agentgarrison-input" name="anthropic"
-						value="<?php echo esc_attr( $rayetun_ag_cm_keys['anthropic'] ); ?>" placeholder="sk-ant-...">
+					<label class="agentgarrison-label" for="ag-cm-<?php echo esc_attr( $rayetun_ag_kid ); ?>"><?php echo esc_html( $rayetun_ag_kf[0] ); ?></label>
+					<input type="password" id="ag-cm-<?php echo esc_attr( $rayetun_ag_kid ); ?>" class="agentgarrison-input" name="<?php echo esc_attr( $rayetun_ag_kid ); ?>"
+						value="" autocomplete="new-password" placeholder="<?php echo esc_attr( $rayetun_ag_ph ); ?>">
+					<?php if ( '' !== $rayetun_ag_saved ) : ?>
+					<label class="agentgarrison-custom-checkbox" style="margin-top:6px;">
+						<input type="checkbox" class="js-remove-key" data-key="<?php echo esc_attr( $rayetun_ag_kid ); ?>" value="1">
+						<span class="agentgarrison-custom-checkbox__box"></span>
+						<span class="agentgarrison-custom-checkbox__label"><?php esc_html_e( 'Remove this saved key', 'agentgarrison' ); ?></span>
+					</label>
+					<?php endif; ?>
 				</div>
-				<div class="agentgarrison-field">
-					<label class="agentgarrison-label" for="ag-cm-openai"><?php esc_html_e( 'OpenAI API Key', 'agentgarrison' ); ?></label>
-					<input type="password" id="ag-cm-openai" class="agentgarrison-input" name="openai"
-						value="<?php echo esc_attr( $rayetun_ag_cm_keys['openai'] ); ?>" placeholder="sk-...">
-				</div>
-				<div class="agentgarrison-field">
-					<label class="agentgarrison-label" for="ag-cm-perplexity"><?php esc_html_e( 'Perplexity API Key', 'agentgarrison' ); ?></label>
-					<input type="password" id="ag-cm-perplexity" class="agentgarrison-input" name="perplexity"
-						value="<?php echo esc_attr( $rayetun_ag_cm_keys['perplexity'] ); ?>" placeholder="pplx-...">
-				</div>
+				<?php endforeach; ?>
 
 				<div class="agentgarrison-field-actions">
 					<button class="agentgarrison-btn agentgarrison-btn--primary js-save-api-keys"><?php esc_html_e( 'Save API Keys', 'agentgarrison' ); ?></button>
