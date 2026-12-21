@@ -234,12 +234,16 @@ Not to try it: Demo Mode shows sample results from your own posts. For real answ
 
 == Screenshots ==
 
-1. Dashboard — AI Visibility Score ring with pillar breakdown and action checklist
-2. Bot Control — visual allowlist/blocklist with category toggles, last-seen timestamps, and per-bot overrides
-3. llms.txt Generator — settings panel with live preview and health check status
-4. Markdown for Agents - Token-efficient Markdown to AI agents
-5. Analytics — bot visit timeline and donut charts (7d/30d/90d) with top pages table
-6. Settings — Premium module toggle screen
+1. Dashboard: your AI Visibility Score, live bot activity and what works on your site.
+2. Citation Monitor: track questions people ask AI assistants. Sample results are clearly marked until you connect an AI provider.
+3. Bot Control: allow or block each AI bot by category or one by one. robots.txt rules are written for you.
+4. Bot Analytics: AI crawler visits over time and by bot, logged on your own server.
+5. AI Referrals: people who click through to your site from ChatGPT, Perplexity, Gemini, Claude and Copilot.
+6. Agent Control: choose which WordPress Abilities AI agents may use over MCP, with an activity log (WordPress 7.1+).
+7. llms.txt Generator: settings, live preview, copy and download.
+8. Content Scorer: every post scored for AI readability, lowest first.
+9. MCP for Agents: read-only tools that let AI agents query your published content.
+10. Settings: every module is free. Turn off what you don't need.
 
 == Changelog ==
 
@@ -256,6 +260,9 @@ Trust and clarity release. No new modules; existing ones are safer, more honest 
 * Clearer admin: the sidebar is grouped into Visibility, Control, Optimize and Reporting; the dashboard shows the top 3 fixes and a "What works on this site" compatibility panel; Citation Monitor labels sample data plainly; Analytics explains how visits are counted.
 * Agent Control explains that its activity log needs WordPress 7.1 when the Abilities API is present but older.
 * Bot list: added OAI-SearchBot, Claude-SearchBot, Claude-User and Perplexity-User (now 30 bots). Google-Extended and Applebot-Extended are labelled as robots.txt rules, since they never visit.
+* Fixed text showing HTML codes such as `&#8217;`, `&hellip;` or `&gt;`: in post titles across the admin screens, in llms.txt and llms-full.txt, in the llms.txt preview (Copy and Download now save clean text) and in the Markdown preview. MCP tools return plain titles.
+* The llms.txt screen shows your current file as soon as it opens.
+* Clearer AI provider status when the WordPress AI Client has no provider connected.
 * The score and llms.txt-exclude boxes now appear only on post types where they apply (not on WooCommerce products).
 * Accessibility: visible keyboard focus, labelled navigation, current-page and pressed states, and announced save messages. All admin strings are translatable.
 * Deactivation now clears every scheduled task; uninstall also removes AgentGarrison's transients.
