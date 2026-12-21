@@ -286,8 +286,13 @@ class Rayetun_AG_Schema {
 			}
 		}
 
+		// FAQ and HowTo are built from the post body. A password-protected post's
+		// body must not reach the page source through JSON-LD. (Only the password
+		// matters here: drafts still need FAQ/HowTo in the owner's schema preview.)
+		$body_is_public = '' === (string) $post->post_password;
+
 		// --- FAQ ---
-		if ( $this->type_on( 'faq', $overrides ) ) {
+		if ( $body_is_public && $this->type_on( 'faq', $overrides ) ) {
 			$faq = $this->build_faq( $post->post_content );
 			if ( $faq ) {
 				$nodes[] = $faq;
@@ -295,7 +300,7 @@ class Rayetun_AG_Schema {
 		}
 
 		// --- HowTo ---
-		if ( $this->type_on( 'howto', $overrides ) ) {
+		if ( $body_is_public && $this->type_on( 'howto', $overrides ) ) {
 			$howto = $this->build_howto( $post );
 			if ( $howto ) {
 				$nodes[] = $howto;

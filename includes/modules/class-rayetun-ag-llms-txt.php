@@ -30,6 +30,8 @@ class Rayetun_AG_Llms_Txt {
 			add_action( 'init', array( $this, 'maybe_flush' ), 99 );
 			add_filter( 'query_vars', array( $this, 'add_query_vars' ) );
 			add_action( 'template_redirect', array( $this, 'serve_llms_file' ) );
+			// AI tools fetch /llms.txt exactly; a canonical redirect to /llms.txt/ can lose them.
+			add_filter( 'redirect_canonical', array( $this, 'skip_canonical_redirect' ) );
 			add_action( 'save_post', array( $this, 'schedule_regenerate' ) );
 			add_action( 'rayetun_ag_llms_health_check', array( $this, 'run_health_check' ) );
 
@@ -176,6 +178,21 @@ class Rayetun_AG_Llms_Txt {
 		return trim( $path, '/' );
 	}
 
+	/**
+	 * Stop WordPress redirecting /llms.txt to /llms.txt/ (seen on some permalink
+	 * setups). Other URLs keep their normal canonical redirect.
+	 *
+	 * @param string|false $redirect_url Proposed redirect.
+	 * @return string|false
+	 */
+	public function skip_canonical_redirect( $redirect_url ) {
+		$route = $this->requested_llms_route();
+		if ( in_array( $route, array( 'llms.txt', 'llms-full.txt' ), true ) || preg_match( '#^llms-docs/.+\.md$#', $route ) ) {
+			return false;
+		}
+		return $redirect_url;
+	}
+
 	public function serve_llms_file() {
 		$type = get_query_var( 'rayetun_ag_llms' );
 		$slug = get_query_var( 'rayetun_ag_llms_doc' );
@@ -207,7 +224,8 @@ class Rayetun_AG_Llms_Txt {
 		if ( $slug ) {
 			$slug = sanitize_title( $slug );
 			$post = get_page_by_path( $slug, OBJECT, get_post_types( array( 'public' => true ) ) );
-			if ( ! $post || 'publish' !== $post->post_status || get_post_meta( $post->ID, '_rayetun_ag_exclude_llms', true ) ) {
+			// Never serve password-protected, unpublished or excluded posts.
+			if ( ! Rayetun_AG_Content_Access::is_exposable( $post ) ) {
 				status_header( 404 );
 				exit;
 			}
@@ -357,6 +375,7 @@ class Rayetun_AG_Llms_Txt {
 		$lines[] = '';
 
 		$excluded_lines = array();
+		$full_sections  = array(); // llms-full.txt only: the full text of each included page.
 
 		foreach ( $post_types as $post_type ) {
 			$posts = get_posts( array(
@@ -376,8 +395,14 @@ class Rayetun_AG_Llms_Txt {
 			$lines[] = '## ' . $pt_label;
 
 			foreach ( $posts as $post ) {
+				// Password-protected (or otherwise non-public) posts are left out
+				// entirely: not even an excerpt may leave the site.
+				if ( ! Rayetun_AG_Content_Access::is_public( $post ) ) {
+					continue;
+				}
+
 				// Check exclude flag.
-				if ( get_post_meta( $post->ID, '_rayetun_ag_exclude_llms', true ) ) {
+				if ( Rayetun_AG_Content_Access::is_excluded( $post ) ) {
 					$excluded_lines[] = $this->format_link_line( $post->post_title, get_permalink( $post->ID ), '' );
 					continue;
 				}
@@ -389,6 +414,13 @@ class Rayetun_AG_Llms_Txt {
 
 				$excerpt = $post->post_excerpt ? $post->post_excerpt : wp_trim_words( wp_strip_all_tags( $post->post_content ), 25 );
 				$lines[] = $this->format_link_line( $post->post_title, get_permalink( $post->ID ), $excerpt );
+
+				if ( $extended ) {
+					$body = trim( preg_replace( "/\n{3,}/", "\n\n", wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) ) );
+					if ( '' !== $body ) {
+						$full_sections[] = '### ' . wp_strip_all_tags( $post->post_title ) . "\n" . 'Source: ' . esc_url_raw( get_permalink( $post->ID ) ) . "\n\n" . $body;
+					}
+				}
 			}
 			$lines[] = '';
 		}
@@ -402,6 +434,12 @@ class Rayetun_AG_Llms_Txt {
 		}
 
 		$output = implode( "\n", $lines );
+
+		// llms-full.txt: the same index, followed by the full text of every included
+		// page, so an AI tool can read the site in one request.
+		if ( $extended && ! empty( $full_sections ) ) {
+			$output = rtrim( $output ) . "\n\n## Full content\n\n" . implode( "\n\n", $full_sections ) . "\n";
+		}
 
 		// Append the user's custom additions (extra links/sections) after the
 		// auto-generated content, preserving auto-sync.

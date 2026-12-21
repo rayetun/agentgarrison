@@ -30,6 +30,9 @@ final class Rayetun_AG_Core {
 		// Loaded before modules so Citation Monitor and future AI features can use it.
 		require_once RAYETUN_AG_DIR . 'includes/class-rayetun-ag-ai-provider.php';
 
+		// Single rule for which posts may be exposed to machines (password, status, exclusion).
+		require_once RAYETUN_AG_DIR . 'includes/class-rayetun-ag-content-access.php';
+
 		// Always load all module files so AJAX handlers register unconditionally.
 		require_once RAYETUN_AG_DIR . 'includes/modules/class-rayetun-ag-bot-control.php';
 		require_once RAYETUN_AG_DIR . 'includes/modules/class-rayetun-ag-agent-control.php';
