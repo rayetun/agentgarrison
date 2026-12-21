@@ -21,11 +21,20 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 		</div>
 	</div>
 
-	<div class="agentgarrison-analytics-controls">
+	<details class="agentgarrison-callout agentgarrison-callout--info agentgarrison-how-counted">
+		<summary><strong><?php esc_html_e( 'How these numbers are counted', 'agentgarrison' ); ?></strong></summary>
+		<ul>
+			<li><?php esc_html_e( 'A visit is counted when a request reaches WordPress with a known AI bot name in its user-agent. Bots name themselves, so these are claimed identities; visits that fail a reverse-DNS check are flagged as spoofed.', 'agentgarrison' ); ?></li>
+			<li><?php esc_html_e( 'Pages served by a page cache or CDN without reaching WordPress are not counted, so real crawling can be higher than shown here.', 'agentgarrison' ); ?></li>
+			<li><?php esc_html_e( 'Repeat fetches of the same page by the same bot within an hour count once, so a crawler hammering one page does not inflate the total.', 'agentgarrison' ); ?></li>
+		</ul>
+	</details>
+
+	<div class="agentgarrison-analytics-controls" role="group" aria-label="<?php esc_attr_e( 'Date range', 'agentgarrison' ); ?>">
 		<span><?php esc_html_e( 'Date range:', 'agentgarrison' ); ?></span>
-		<button class="agentgarrison-range-btn is-active" data-days="7"><?php esc_html_e( '7 days', 'agentgarrison' ); ?></button>
-		<button class="agentgarrison-range-btn" data-days="30"><?php esc_html_e( '30 days', 'agentgarrison' ); ?></button>
-		<button class="agentgarrison-range-btn" data-days="90"><?php esc_html_e( '90 days', 'agentgarrison' ); ?></button>
+		<button type="button" class="agentgarrison-range-btn is-active" data-days="7" aria-pressed="true"><?php esc_html_e( '7 days', 'agentgarrison' ); ?></button>
+		<button type="button" class="agentgarrison-range-btn" data-days="30" aria-pressed="false"><?php esc_html_e( '30 days', 'agentgarrison' ); ?></button>
+		<button type="button" class="agentgarrison-range-btn" data-days="90" aria-pressed="false"><?php esc_html_e( '90 days', 'agentgarrison' ); ?></button>
 	</div>
 
 	<div class="agentgarrison-stat-cards">

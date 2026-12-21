@@ -26,6 +26,17 @@ $rayetun_ag_evt_count = $rayetun_ag_agent->get_event_count();
 		<strong><?php esc_html_e( 'Activates on WordPress 7.1+', 'agentgarrison' ); ?></strong>
 		<?php esc_html_e( 'The Abilities API that lets AI agents run actions on your site ships in WordPress 7.1. This site does not expose it yet, so there is nothing for agents to reach. Agent Control is ready and will start governing exposure and logging activity automatically once the Abilities API (and an MCP adapter) are present. You can configure your policy below in advance.', 'agentgarrison' ); ?>
 	</div>
+	<?php elseif ( ! Rayetun_AG_Agent_Control::audit_log_supported() ) : ?>
+	<div class="agentgarrison-callout agentgarrison-callout--info" role="note">
+		<strong><?php esc_html_e( 'Activity log needs WordPress 7.1+', 'agentgarrison' ); ?></strong>
+		<?php
+		printf(
+			/* translators: %s: current WordPress version number */
+			esc_html__( 'This site runs WordPress %s. Choosing which abilities agents can see works now, but WordPress only reports what agents actually did from version 7.1, so the activity log below stays empty until you update.', 'agentgarrison' ),
+			esc_html( get_bloginfo( 'version' ) )
+		);
+		?>
+	</div>
 	<?php endif; ?>
 
 	<!-- MCP exposure governance -->

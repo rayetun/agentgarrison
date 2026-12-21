@@ -197,7 +197,9 @@ class Rayetun_AG_Content_Scorer {
 	// -------------------------------------------------------------------------
 
 	public function register_score_metabox() {
-		$post_types = get_post_types( array( 'public' => true ) );
+		// Readability scoring is for articles and pages, not shop products or other
+		// custom post types (where it only added clutter, e.g. the Product editor).
+		$post_types = array( 'post', 'page' );
 		foreach ( $post_types as $pt ) {
 			add_meta_box(
 				'rayetun_ag_score',

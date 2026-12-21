@@ -268,7 +268,11 @@ class Rayetun_AG_Llms_Txt {
 	// -------------------------------------------------------------------------
 
 	public function register_exclude_metabox() {
-		$post_types = get_post_types( array( 'public' => true ) );
+		// Only where the switch does something: the post types this site includes
+		// in llms.txt (posts and pages by default). A store that adds products to
+		// llms.txt gets the box on products; everyone else does not.
+		$post_types = ! empty( $this->settings['post_types'] ) ? (array) $this->settings['post_types'] : array( 'post', 'page' );
+		$post_types = array_unique( array_merge( array( 'post', 'page' ), array_map( 'sanitize_key', $post_types ) ) );
 		foreach ( $post_types as $pt ) {
 			add_meta_box(
 				'rayetun_ag_llms_exclude',

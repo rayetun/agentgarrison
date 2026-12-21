@@ -35,6 +35,7 @@ $rayetun_ag_options = array(
 	'rayetun_ag_llms_health',
 	'rayetun_ag_llms_flush',
 	'rayetun_ag_review_notice',
+	'rayetun_ag_installed_at',
 	'rayetun_ag_llms_history',
 	'rayetun_ag_llms_alert',
 	'rayetun_ag_digest_settings',

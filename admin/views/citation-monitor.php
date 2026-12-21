@@ -26,9 +26,10 @@ $rayetun_ag_cm_live_ready = Rayetun_AG_AI_Provider::is_available();
 	</div>
 
 	<?php if ( ! $rayetun_ag_cm_live_ready ) : ?>
-	<div class="agentgarrison-callout agentgarrison-callout--info">
-		<strong><?php esc_html_e( 'Demo Mode active.', 'agentgarrison' ); ?></strong>
-		<?php esc_html_e( 'No AI provider configured — AgentGarrison generates realistic citation examples from your own posts so you can preview the feature. On WordPress 7.0+ set up a provider under Settings → Connectors, or add an API key below, for live data.', 'agentgarrison' ); ?>
+	<div class="agentgarrison-callout agentgarrison-callout--info agentgarrison-demo-banner" role="note">
+		<span class="agentgarrison-demo-pill"><?php esc_html_e( 'Sample data', 'agentgarrison' ); ?></span>
+		<strong><?php esc_html_e( 'Results on this page are examples, not real AI answers.', 'agentgarrison' ); ?></strong>
+		<?php esc_html_e( 'They are built from your own posts so you can see how the feature works. To check what ChatGPT, Claude or Perplexity really say, connect an AI provider: on WordPress 7.0+ use Settings → Connectors, or paste an API key under Live API Keys. Each live check sends your question to that provider and uses a little of your provider credit.', 'agentgarrison' ); ?>
 	</div>
 	<?php else : ?>
 	<div class="agentgarrison-callout agentgarrison-callout--success">
@@ -68,11 +69,21 @@ $rayetun_ag_cm_live_ready = Rayetun_AG_AI_Provider::is_available();
 
 			<!-- Keyword manager -->
 			<div class="agentgarrison-card">
-				<h2 class="agentgarrison-card__title"><?php esc_html_e( 'Tracked Keywords', 'agentgarrison' ); ?></h2>
+				<h2 class="agentgarrison-card__title"><?php esc_html_e( 'Tracked Questions', 'agentgarrison' ); ?></h2>
+				<p class="agentgarrison-hint" style="margin:0 0 10px;">
+					<?php
+					printf(
+						/* translators: %d: maximum number of tracked questions */
+						esc_html__( 'Ask the way a customer would ask an AI assistant. Up to %d questions; each live scan sends every question to each connected provider once.', 'agentgarrison' ),
+						absint( Rayetun_AG_Citation_Monitor::MAX_QUESTIONS )
+					);
+					?>
+				</p>
 				<div class="agentgarrison-keyword-add">
-					<input type="text" class="agentgarrison-input js-keyword-input"
-						placeholder="<?php esc_attr_e( 'e.g. best WordPress AI bot control plugin', 'agentgarrison' ); ?>">
-					<button class="agentgarrison-btn agentgarrison-btn--primary js-add-keyword"><?php esc_html_e( 'Add Keyword', 'agentgarrison' ); ?></button>
+					<label class="screen-reader-text" for="ag-cm-keyword"><?php esc_html_e( 'New question to track', 'agentgarrison' ); ?></label>
+					<input type="text" id="ag-cm-keyword" class="agentgarrison-input js-keyword-input" maxlength="<?php echo absint( Rayetun_AG_Citation_Monitor::MAX_QUESTION_LENGTH ); ?>"
+						placeholder="<?php esc_attr_e( 'e.g. What is the best bakery in Leeds for wedding cakes?', 'agentgarrison' ); ?>">
+					<button class="agentgarrison-btn agentgarrison-btn--primary js-add-keyword"><?php esc_html_e( 'Add Question', 'agentgarrison' ); ?></button>
 				</div>
 				<div class="agentgarrison-keyword-list js-keyword-list">
 					<p class="agentgarrison-loading"><?php esc_html_e( 'Loading keywords...', 'agentgarrison' ); ?></p>
