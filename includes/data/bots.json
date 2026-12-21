@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "updated": "2026-06-01",
+  "schema_version": "1.1",
+  "updated": "2026-12-21",
   "categories": {
     "ai_trainer": {
       "label": "AI Trainers",
@@ -71,8 +71,9 @@
       "user_agent": "Google-Extended",
       "company": "Google",
       "category": "ai_trainer",
-      "description": "Google's dedicated token for AI training data (Gemini, Bard). Separate from Googlebot.",
-      "verify_domain": "google.com"
+      "description": "A robots.txt rule, not a visitor. Google crawls with Googlebot and reads this token to decide whether your content may be used for Gemini training. It never appears in your traffic.",
+      "verify_domain": "google.com",
+      "token_only": true
     },
     {
       "id": "perplexitybot",
@@ -125,8 +126,9 @@
       "user_agent": "Applebot-Extended",
       "company": "Apple",
       "category": "ai_trainer",
-      "description": "Apple's dedicated crawler for AI training data (Apple Intelligence, Siri).",
-      "verify_domain": "apple.com"
+      "description": "A robots.txt rule, not a visitor. Apple crawls with Applebot and reads this token to decide whether your content may be used to train Apple Intelligence. It never appears in your traffic.",
+      "verify_domain": "apple.com",
+      "token_only": true
     },
     {
       "id": "youbot",

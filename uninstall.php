@@ -33,6 +33,8 @@ $rayetun_ag_options = array(
 	'rayetun_ag_general_settings',
 	'rayetun_ag_visibility_score_cache',
 	'rayetun_ag_llms_health',
+	'rayetun_ag_llms_flush',
+	'rayetun_ag_review_notice',
 	'rayetun_ag_llms_history',
 	'rayetun_ag_llms_alert',
 	'rayetun_ag_digest_settings',
@@ -64,11 +66,21 @@ $rayetun_ag_cron_hooks = array(
 	'rayetun_ag_cleanup_agent_events',
 );
 foreach ( $rayetun_ag_cron_hooks as $rayetun_ag_hook ) {
-	$rayetun_ag_timestamp = wp_next_scheduled( $rayetun_ag_hook );
-	if ( $rayetun_ag_timestamp ) {
-		wp_unschedule_event( $rayetun_ag_timestamp, $rayetun_ag_hook );
-	}
+	wp_clear_scheduled_hook( $rayetun_ag_hook ); // Every occurrence, not only the next.
 }
+
+// Transients: our own named ones, plus the per-visitor and per-minute keys
+// (rayetun_ag_ref_*, rayetun_ag_wb_*). Stored as options when there is no object cache.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query(
+	$wpdb->prepare(
+		'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+		$wpdb->options,
+		$wpdb->esc_like( '_transient_rayetun_ag_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_rayetun_ag_' ) . '%'
+	)
+);
+// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 // Remove post meta.
 $rayetun_ag_meta_keys = array(
