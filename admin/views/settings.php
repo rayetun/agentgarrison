@@ -167,6 +167,10 @@ $rayetun_ag_general_opts = wp_parse_args( get_option( 'rayetun_ag_general_settin
 					<td><?php echo esc_html( get_option( 'rayetun_ag_db_version', '—' ) ); ?></td>
 				</tr>
 			</table>
+			<p class="agentgarrison-hint">
+				<a href="<?php echo esc_url( Rayetun_AG_Onboarding::rerun_url() ); ?>"><?php esc_html_e( 'Run the setup wizard again', 'agentgarrison' ); ?></a>
+				— <?php esc_html_e( 'change your AI bot policy or add questions to Citation Monitor.', 'agentgarrison' ); ?>
+			</p>
 		</div>
 	</div>
 </div>
