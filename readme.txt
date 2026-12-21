@@ -17,6 +17,8 @@ AgentGarrison answers two questions about your WordPress site. Do AI assistants 
 
 It runs on your own site. There is no account to create, and nothing is sent anywhere unless you turn on a feature that needs it.
 
+▶️ **Try it before you install.** The [live demo site](https://agentgarrison.rayetun.com/) runs AgentGarrison in public, and the [Live Preview sandbox](https://playground.wordpress.net/?blueprint-url=https://wordpress.org/plugins/wp-json/plugins/v1/plugin/agentgarrison/blueprint.json) opens a throwaway WordPress admin in your browser with AgentGarrison and sample data ready. Nothing is installed and nothing is saved.
+
 **See whether AI mentions you.** Citation Monitor asks AI assistants the questions your customers ask and records whether your site appears in the answer, alongside the competitors that do. The LLM Referral Tracker shows the visitors who click through from those answers.
 
 **Decide what AI may do on your site.** Bot Control sets which AI crawlers can read your content, so you can block AI training bots while still letting AI search bots in. Agent Control decides which site actions AI agents may run, and logs every one.
@@ -176,6 +178,9 @@ Yoast SEO, Rank Math, All in One SEO, WooCommerce (products in llms.txt and Prod
 5. Turn modules on or off under **Settings**, where you can also run the setup again
 
 == Frequently Asked Questions ==
+
+= Can I try it before installing? =
+Yes. The [live demo site](https://agentgarrison.rayetun.com/) runs AgentGarrison in public. The [Live Preview sandbox](https://playground.wordpress.net/?blueprint-url=https://wordpress.org/plugins/wp-json/plugins/v1/plugin/agentgarrison/blueprint.json) boots a disposable WordPress in your browser with the plugin active and sample data seeded, so you can open every screen. Close the tab and it is gone.
 
 = Does AgentGarrison require an external account or API key? =
 No. There is no AgentGarrison account, and every feature works on your own WordPress install. The only thing that needs an AI provider is a live Citation Monitor check (see below).
