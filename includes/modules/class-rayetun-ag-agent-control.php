@@ -359,6 +359,17 @@ class Rayetun_AG_Agent_Control {
 	}
 
 	/**
+	 * Whether the activity log can record anything. The Abilities API arrived in
+	 * WordPress 6.9, but the execution hook the log listens to
+	 * (wp_after_execute_ability) only fires from 7.1.
+	 *
+	 * @return bool
+	 */
+	public static function audit_log_supported() {
+		return version_compare( (string) get_bloginfo( 'version' ), '7.1', '>=' );
+	}
+
+	/**
 	 * All registered abilities, normalised for display, keyed and sorted by name.
 	 *
 	 * @return array<string,array{name:string,label:string,category:string,description:string}>

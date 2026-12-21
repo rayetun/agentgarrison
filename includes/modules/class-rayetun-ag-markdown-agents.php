@@ -71,8 +71,10 @@ class Rayetun_AG_Markdown_Agents {
 	}
 
 	private function is_excluded( $post ) {
-		// Reuse the llms.txt per-post exclude flag — one switch, no duplicate UI.
-		return (bool) get_post_meta( $post->ID, '_rayetun_ag_exclude_llms', true );
+		// Not offered as Markdown: excluded via the llms.txt switch, or not public
+		// (password-protected, unpublished). Advertising a Markdown link for those
+		// would point agents at content we will refuse to serve.
+		return ! Rayetun_AG_Content_Access::is_exposable( $post );
 	}
 
 	private function wants_markdown() {
@@ -94,10 +96,11 @@ class Rayetun_AG_Markdown_Agents {
 			return;
 		}
 		$post = get_queried_object();
-		if ( ! ( $post instanceof WP_Post ) || 'publish' !== $post->post_status ) {
+		// Published, viewable, not password-protected, not excluded.
+		if ( ! ( $post instanceof WP_Post ) || ! Rayetun_AG_Content_Access::is_exposable( $post ) ) {
 			return;
 		}
-		if ( ! $this->is_enabled_post_type( $post ) || $this->is_excluded( $post ) ) {
+		if ( ! $this->is_enabled_post_type( $post ) ) {
 			return;
 		}
 
@@ -386,10 +389,10 @@ class Rayetun_AG_Markdown_Agents {
 		wp_reset_postdata();
 
 		wp_send_json_success( array(
-			'title'   => get_the_title( $preview_post ),
+			'title'   => Rayetun_AG_Content_Access::plain_title( $preview_post ),
 			'url'     => $this->discovery_url( $preview_post ),
 			'tokens'  => (int) ceil( strlen( $markdown ) / 4 ),
-			'preview' => esc_textarea( $markdown ),
+			'preview' => $markdown, // Raw text; the admin JS inserts it with .text().
 		) );
 	}
 }

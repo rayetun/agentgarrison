@@ -99,7 +99,10 @@ class Rayetun_AG_Visibility_Score {
 				$health = get_option( 'rayetun_ag_llms_health', array() );
 				if ( ! empty( $health['ok'] ) ) {
 					$llms_score += 20;
-				} else {
+				} elseif ( ! empty( $health ) ) {
+					// Only report an error once a health check has actually run and
+					// failed. Before the first check (it runs twice a day) there is
+					// nothing wrong to report.
 					$checklist[] = array(
 						'priority'     => 'high',
 					'icon'         => '📄',

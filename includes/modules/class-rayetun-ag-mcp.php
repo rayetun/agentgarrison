@@ -224,6 +224,9 @@ class Rayetun_AG_MCP {
 
 	public function tool_search_content( array $input = array() ) {
 		$query = isset( $input['query'] ) ? sanitize_text_field( (string) $input['query'] ) : '';
+		// Bound the search term: an agent has no reason to send a long one, and an
+		// unbounded LIKE search is an easy way to make the database work hard.
+		$query = mb_substr( $query, 0, 200 );
 		$limit = isset( $input['limit'] ) ? (int) $input['limit'] : 5;
 		$limit = max( 1, min( 20, $limit ) );
 
@@ -235,6 +238,7 @@ class Rayetun_AG_MCP {
 			's'                   => $query,
 			'post_type'           => array( 'post', 'page' ),
 			'post_status'         => 'publish',
+			'has_password'        => false,
 			'posts_per_page'      => $limit,
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
@@ -247,9 +251,12 @@ class Rayetun_AG_MCP {
 
 		$results = array();
 		foreach ( $q->posts as $post ) {
+			if ( ! Rayetun_AG_Content_Access::is_exposable( $post ) ) {
+				continue;
+			}
 			$results[] = array(
 				'id'      => $post->ID,
-				'title'   => get_the_title( $post ),
+				'title'   => Rayetun_AG_Content_Access::plain_title( $post ),
 				'url'     => get_permalink( $post ),
 				'excerpt' => wp_strip_all_tags( get_the_excerpt( $post ) ),
 			);
@@ -272,7 +279,7 @@ class Rayetun_AG_MCP {
 			$post = get_post( (int) $input['id'] );
 		}
 
-		if ( ! $this->is_public_post( $post ) ) {
+		if ( ! Rayetun_AG_Content_Access::is_exposable( $post ) ) {
 			return array( 'error' => __( 'Not found or not available.', 'agentgarrison' ) );
 		}
 
@@ -285,7 +292,7 @@ class Rayetun_AG_MCP {
 		}
 
 		return array(
-			'title'    => get_the_title( $post ),
+			'title'    => Rayetun_AG_Content_Access::plain_title( $post ),
 			'url'      => get_permalink( $post ),
 			'markdown' => $markdown,
 		);
@@ -300,11 +307,11 @@ class Rayetun_AG_MCP {
 			'suppress_filters' => false,
 		) );
 		foreach ( $posts as $post ) {
-			if ( get_post_meta( $post->ID, '_rayetun_ag_exclude_llms', true ) ) {
+			if ( ! Rayetun_AG_Content_Access::is_exposable( $post ) ) {
 				continue;
 			}
 			$recent[] = array(
-				'title' => get_the_title( $post ),
+				'title' => Rayetun_AG_Content_Access::plain_title( $post ),
 				'url'   => get_permalink( $post ),
 			);
 		}
@@ -315,29 +322,5 @@ class Rayetun_AG_MCP {
 			'url'         => home_url( '/' ),
 			'recent'      => $recent,
 		);
-	}
-
-	/**
-	 * A post is exposable only if it is a published, public-type post that the
-	 * owner has not excluded from AI surfaces.
-	 */
-	private function is_public_post( $post ) {
-		if ( ! ( $post instanceof WP_Post ) ) {
-			return false;
-		}
-		if ( 'publish' !== $post->post_status ) {
-			return false;
-		}
-		$type = get_post_type_object( $post->post_type );
-		if ( ! $type || empty( $type->public ) ) {
-			return false;
-		}
-		if ( get_post_meta( $post->ID, '_rayetun_ag_exclude_llms', true ) ) {
-			return false;
-		}
-		if ( ! empty( $post->post_password ) ) {
-			return false;
-		}
-		return true;
 	}
 }

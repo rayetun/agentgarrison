@@ -21,3 +21,6 @@
 /package-lock.json
 /phpcs.xml
 /phpcs.xml.dist
+/tools
+/design
+/screenshots

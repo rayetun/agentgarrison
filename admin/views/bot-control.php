@@ -86,8 +86,13 @@ foreach ( $rayetun_ag_bots_list as $rayetun_ag_bc_bot ) {
 				<span class="agentgarrison-custom-checkbox__box"></span>
 				<span class="agentgarrison-custom-checkbox__label"><?php esc_html_e( 'Soft-block repeat offenders by IP', 'agentgarrison' ); ?></span>
 			</label>
-			<span class="agentgarrison-hint"><?php esc_html_e( 'Off by default. When on, IPs that hit the trap get a 403 on future requests. Use with care — shared/CDN IPs could affect real visitors.', 'agentgarrison' ); ?></span>
+			<span class="agentgarrison-hint"><?php esc_html_e( 'Off by default. When on, IPs that hit the trap get a 403 on future requests. Logged-in users, the login page, admin, REST and cron are never blocked.', 'agentgarrison' ); ?></span>
 		</div>
+		<?php if ( Rayetun_AG_Honeypot::behind_proxy() ) : ?>
+		<div class="agentgarrison-callout agentgarrison-callout--info" role="status">
+			<?php esc_html_e( 'Your site is behind a proxy or CDN (such as Cloudflare), so the visitor address WordPress sees is shared by many people. Soft-blocking is paused to protect real visitors. Trap hits are still logged. Block bots at your CDN instead.', 'agentgarrison' ); ?>
+		</div>
+		<?php endif; ?>
 
 		<div class="agentgarrison-field-actions">
 			<button class="agentgarrison-btn agentgarrison-btn--primary js-save-honeypot-settings"><?php esc_html_e( 'Save Honeypot Settings', 'agentgarrison' ); ?></button>
@@ -153,9 +158,15 @@ foreach ( $rayetun_ag_bots_list as $rayetun_ag_bc_bot ) {
 				<?php foreach ( $rayetun_ag_cat_bots as $rayetun_ag_list_bot ) :
 					$rayetun_ag_bot_rule     = $rayetun_ag_bc_settings['bots'][ $rayetun_ag_list_bot['id'] ] ?? 'inherit';
 					$rayetun_ag_seen_ts      = $rayetun_ag_last_seen[ $rayetun_ag_list_bot['name'] ] ?? '';
-					$rayetun_ag_seen_display = $rayetun_ag_seen_ts
-						? human_time_diff( strtotime( $rayetun_ag_seen_ts ), time() ) . ' ' . __( 'ago', 'agentgarrison' )
-						: '—';
+					$rayetun_ag_token_only   = ! empty( $rayetun_ag_list_bot['token_only'] );
+					if ( $rayetun_ag_token_only ) {
+						// A robots.txt control token: the rule works, but it never visits.
+						$rayetun_ag_seen_display = __( 'robots.txt rule only', 'agentgarrison' );
+					} else {
+						$rayetun_ag_seen_display = $rayetun_ag_seen_ts
+							? human_time_diff( strtotime( $rayetun_ag_seen_ts ), time() ) . ' ' . __( 'ago', 'agentgarrison' )
+							: '—';
+					}
 
 					// Effective rule for status pill.
 					if ( 'inherit' === $rayetun_ag_bot_rule ) {
@@ -173,7 +184,7 @@ foreach ( $rayetun_ag_bots_list as $rayetun_ag_bc_bot ) {
 							<code class="agentgarrison-ua-token">UA: <?php echo esc_html( $rayetun_ag_list_bot['user_agent'] ); ?></code>
 						</span>
 					</td>
-					<td class="agentgarrison-last-seen"><?php echo esc_html( $rayetun_ag_seen_display ); ?></td>
+					<td class="agentgarrison-last-seen"<?php echo $rayetun_ag_token_only ? ' title="' . esc_attr( $rayetun_ag_list_bot['description'] ) . '"' : ''; ?>><?php echo esc_html( $rayetun_ag_seen_display ); ?></td>
 					<td>
 						<span class="agentgarrison-status-pill js-status-pill <?php echo 'allow' === $rayetun_ag_effective ? 'is-allowed' : 'is-blocked'; ?>">
 							<?php echo 'allow' === $rayetun_ag_effective ? esc_html__( 'Allowed', 'agentgarrison' ) : esc_html__( 'Blocked', 'agentgarrison' ); ?>

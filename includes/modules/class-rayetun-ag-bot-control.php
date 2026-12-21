@@ -71,9 +71,12 @@ class Rayetun_AG_Bot_Control {
 			foreach ( $this->bots['bots'] as $bot ) {
 				$id = $bot['id'];
 				if ( ! isset( $settings['bots'][ $id ] ) ) {
+					// A newly listed bot follows the owner's CURRENT rule for its
+					// category, not the factory default: an owner who blocked "AI
+					// Search" must not find a new search bot silently allowed.
 					$cat                      = $bot['category'] ?? 'general_scraper';
 					$cat_default              = $this->bots['categories'][ $cat ]['default'] ?? 'block';
-					$settings['bots'][ $id ]  = $cat_default;
+					$settings['bots'][ $id ]  = $settings['categories'][ $cat ] ?? $cat_default;
 				}
 			}
 		}

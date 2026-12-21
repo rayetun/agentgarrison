@@ -157,6 +157,43 @@ class Rayetun_AG_DB {
 	}
 
 	/**
+	 * Per-minute write budget for a log table, so a flood of fake bot requests
+	 * cannot grow the database without limit. Each table has its own bucket; once
+	 * a bucket has used its budget for the current minute, further log writes in
+	 * that minute are skipped (the request itself is unaffected).
+	 *
+	 * @param string $bucket Short name, e.g. 'bot_visits'.
+	 * @param int    $limit  Writes allowed per minute.
+	 * @return bool True if this write may proceed.
+	 */
+	public static function write_allowed( $bucket, $limit = 300 ) {
+		$key   = 'rayetun_ag_wb_' . sanitize_key( $bucket ) . '_' . gmdate( 'YmdHi' );
+		$count = (int) get_transient( $key );
+		if ( $count >= $limit ) {
+			return false;
+		}
+		set_transient( $key, $count + 1, 2 * MINUTE_IN_SECONDS );
+		return true;
+	}
+
+	/**
+	 * Keep only the newest $max rows of a log table (called from daily cleanup).
+	 *
+	 * @param string $table Unprefixed table name constant value.
+	 * @param int    $max   Rows to keep.
+	 */
+	public static function cap_rows( $table, $max ) {
+		global $wpdb;
+		$full = $wpdb->prefix . $table;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$cut = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i ORDER BY id DESC LIMIT 1 OFFSET %d', $full, (int) $max ) );
+		if ( $cut ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id <= %d', $full, (int) $cut ) );
+		}
+	}
+
+	/**
 	 * Neutralise CSV/formula injection for a single exported cell.
 	 *
 	 * Stored fields such as page URLs and referrers are influenced by unauthenticated

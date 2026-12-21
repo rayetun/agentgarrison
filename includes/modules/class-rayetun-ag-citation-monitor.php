@@ -15,6 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Rayetun_AG_Citation_Monitor {
 
+	/** Most questions a site can track; each is one AI request per provider per scan. */
+	const MAX_QUESTIONS = 25;
+
+	/** Longest question accepted, in characters. */
+	const MAX_QUESTION_LENGTH = 200;
+
 	private static $instance = null;
 
 	private $platforms = array(
@@ -141,7 +147,8 @@ class Rayetun_AG_Citation_Monitor {
 
 		foreach ( array_slice( $posts, 0, 4 ) as $i => $post ) {
 			$platform  = $platforms_list[ $i % count( $platforms_list ) ];
-			$excerpt   = get_the_excerpt( $post );
+			// Plain text: the view escapes it, so texturized entities would show literally.
+			$excerpt   = html_entity_decode( wp_strip_all_tags( get_the_excerpt( $post ) ), ENT_QUOTES, 'UTF-8' );
 			$snippet   = $excerpt
 				? '"' . wp_trim_words( $excerpt, 20, '…' ) . '"'
 				: '"' . wp_trim_words( wp_strip_all_tags( $post->post_content ), 20, '…' ) . '"';
@@ -381,7 +388,7 @@ class Rayetun_AG_Citation_Monitor {
 		foreach ( $results as $r ) {
 			$platform = $this->platforms[ $r['platform'] ]['label'] ?? ucfirst( $r['platform'] );
 			$color    = $this->platforms[ $r['platform'] ]['color'] ?? '#5C7880';
-			$title    = $r['post_id'] ? get_the_title( (int) $r['post_id'] ) : $r['cited_url'];
+			$title    = $r['post_id'] ? Rayetun_AG_Content_Access::plain_title( (int) $r['post_id'] ) : $r['cited_url'];
 			$rows    .= '<tr style="border-bottom:1px solid #E0E8EA;">'
 				. '<td style="padding:10px 12px;"><span style="display:inline-block;background:' . esc_attr( $color ) . ';color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;">' . esc_html( $platform ) . '</span></td>'
 				. '<td style="padding:10px 12px;font-size:13px;">' . esc_html( $r['keyword'] ) . '</td>'
@@ -607,8 +614,25 @@ class Rayetun_AG_Citation_Monitor {
 		if ( ! $keyword ) {
 			wp_send_json_error( array( 'message' => __( 'Keyword cannot be empty.', 'agentgarrison' ) ) );
 		}
+		if ( mb_strlen( $keyword ) > self::MAX_QUESTION_LENGTH ) {
+			wp_send_json_error( array(
+				/* translators: %d: maximum number of characters */
+				'message' => sprintf( __( 'Keep questions under %d characters.', 'agentgarrison' ), self::MAX_QUESTION_LENGTH ),
+			) );
+		}
 		global $wpdb;
 		$table = $wpdb->prefix . Rayetun_AG_DB::CITATION_KEYWORDS_TABLE;
+
+		// Each question is one paid AI request per provider on every scan, so cap
+		// them to keep the owner's provider bill predictable.
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( $count >= self::MAX_QUESTIONS ) {
+			wp_send_json_error( array(
+				/* translators: %d: maximum number of tracked questions */
+				'message' => sprintf( __( 'You can track up to %d questions. Remove one to add another.', 'agentgarrison' ), self::MAX_QUESTIONS ),
+			) );
+		}
+
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$table,
 			array( 'keyword' => $keyword, 'added_at' => current_time( 'mysql', true ) ),
@@ -663,7 +687,9 @@ class Rayetun_AG_Citation_Monitor {
 
 		// Attach post titles.
 		foreach ( $results as &$row ) {
-			$row['post_title'] = $row['post_id'] ? get_the_title( (int) $row['post_id'] ) : '';
+			// Plain text: the admin JS escapes it, so decode WordPress's texturized
+			// entities first (otherwise "Beginner&#8217;s" shows literally).
+			$row['post_title'] = $row['post_id'] ? Rayetun_AG_Content_Access::plain_title( (int) $row['post_id'] ) : '';
 		}
 		unset( $row );
 
@@ -750,11 +776,19 @@ class Rayetun_AG_Citation_Monitor {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Forbidden', 'agentgarrison' ) ), 403 );
 		}
-		$keys = array(
-			'anthropic'  => sanitize_text_field( wp_unslash( $_POST['anthropic'] ?? '' ) ),
-			'openai'     => sanitize_text_field( wp_unslash( $_POST['openai'] ?? '' ) ),
-			'perplexity' => sanitize_text_field( wp_unslash( $_POST['perplexity'] ?? '' ) ),
-		);
+		// Saved keys are never sent back to the browser, so a blank field means
+		// "keep what is saved". A key changes only when a new one is typed, and is
+		// deleted only when its Remove box is ticked.
+		$keys   = wp_parse_args( (array) get_option( 'rayetun_ag_citation_api_keys', array() ), array( 'anthropic' => '', 'openai' => '', 'perplexity' => '' ) );
+		$remove = isset( $_POST['remove'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['remove'] ) ) : array();
+		foreach ( array( 'anthropic', 'openai', 'perplexity' ) as $provider ) {
+			$typed = sanitize_text_field( wp_unslash( $_POST[ $provider ] ?? '' ) );
+			if ( in_array( $provider, $remove, true ) ) {
+				$keys[ $provider ] = '';
+			} elseif ( '' !== $typed ) {
+				$keys[ $provider ] = $typed;
+			}
+		}
 		update_option( 'rayetun_ag_citation_api_keys', $keys );
 		wp_send_json_success( array( 'message' => __( 'API keys saved.', 'agentgarrison' ) ) );
 	}

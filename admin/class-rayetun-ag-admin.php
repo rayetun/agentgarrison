@@ -26,6 +26,13 @@ class Rayetun_AG_Admin {
 		add_action( 'wp_ajax_rayetun_ag_toggle_module', array( $this, 'handle_toggle_module' ) );
 		add_action( 'wp_ajax_rayetun_ag_save_general_settings', array( $this, 'handle_save_general_settings' ) );
 		add_action( 'wp_ajax_rayetun_ag_toggle_dark_mode', array( $this, 'handle_toggle_dark_mode' ) );
+		add_action( 'wp_ajax_rayetun_ag_review_notice', array( $this, 'handle_review_notice' ) );
+
+		// Remember when AgentGarrison was first set up (or upgraded to 1.3.0), so the
+		// review request waits until the owner has had a real week with it.
+		if ( false === get_option( 'rayetun_ag_installed_at', false ) ) {
+			add_option( 'rayetun_ag_installed_at', time(), '', false );
+		}
 
 		// Suppress third-party admin notices on AgentGarrison screens only.
 		add_action( 'in_admin_header', array( $this, 'suppress_admin_notices' ), 1000 );
@@ -116,7 +123,7 @@ class Rayetun_AG_Admin {
 		// Chart.js — bundled, no CDN. Enqueue before the admin script so it's available.
 		$chart_file = RAYETUN_AG_DIR . 'admin/js/vendor/chart.min.js';
 		if ( file_exists( $chart_file ) ) {
-			wp_enqueue_script( 'rayetun-ag-chartjs', RAYETUN_AG_URL . 'admin/js/vendor/chart.min.js', array(), '4.4.3', true );
+			wp_enqueue_script( 'rayetun-ag-chartjs', RAYETUN_AG_URL . 'admin/js/vendor/chart.min.js', array(), '4.5.1', true );
 		}
 
 		wp_enqueue_script( 'rayetun-ag-admin', RAYETUN_AG_URL . 'admin/js/rayetun-ag-admin.js', array( 'jquery' ), $js_ver, true );
@@ -134,6 +141,29 @@ class Rayetun_AG_Admin {
 				'confirm'      => __( 'Are you sure?', 'agentgarrison' ),
 				'loading'      => __( 'Loading...', 'agentgarrison' ),
 				'regenerating' => __( 'Regenerating...', 'agentgarrison' ),
+				'saveSettings'     => __( 'Save Settings', 'agentgarrison' ),
+				'importNow'        => __( 'Import Now', 'agentgarrison' ),
+				'importing'        => __( 'Importing...', 'agentgarrison' ),
+				'regenerateNow'    => __( 'Regenerate Now', 'agentgarrison' ),
+				'runValidator'     => __( 'Run Validator', 'agentgarrison' ),
+				'validating'       => __( 'Validating...', 'agentgarrison' ),
+				'copy'             => __( 'Copy', 'agentgarrison' ),
+				'copied'           => __( 'Copied!', 'agentgarrison' ),
+				'botVisits'        => __( 'Bot Visits', 'agentgarrison' ),
+				'rescore'          => __( 'Re-score', 'agentgarrison' ),
+				'askingProvider'   => __( 'Asking your AI provider…', 'agentgarrison' ),
+				'drafted'          => __( 'Drafted — review and Save.', 'agentgarrison' ),
+				'orgSchema'        => __( 'Organization Schema', 'agentgarrison' ),
+				'noPreview'        => __( 'Could not build preview.', 'agentgarrison' ),
+				'validateSchema'   => __( 'Validate Schema', 'agentgarrison' ),
+				'validationFailed' => __( 'Validation failed.', 'agentgarrison' ),
+				'sendTestDigest'   => __( 'Send Test Digest', 'agentgarrison' ),
+				'sending'          => __( 'Sending...', 'agentgarrison' ),
+				'scanning'         => __( 'Scanning...', 'agentgarrison' ),
+				'scanningLive'     => __( 'Scanning live…', 'agentgarrison' ),
+				'querying'         => __( 'Querying your AI provider — this can take a moment.', 'agentgarrison' ),
+				'generateReport'   => __( 'Generate Report', 'agentgarrison' ),
+				'generating'       => __( 'Generating...', 'agentgarrison' ),
 			),
 		) );
 	}
@@ -182,6 +212,7 @@ class Rayetun_AG_Admin {
 			<?php $this->render_sidebar( $tab, $rayetun_ag_dark_pref ); ?>
 			<div class="agentgarrison-content">
 				<?php
+				$this->render_review_request();
 				if ( file_exists( $view_file ) ) {
 					require $view_file;
 				}
@@ -212,20 +243,32 @@ class Rayetun_AG_Admin {
 	}
 
 	private function render_sidebar( $active_tab, $rayetun_ag_dark = false ) {
-		$nav_items = array(
-			'dashboard'      => array( 'label' => __( 'Dashboard', 'agentgarrison' ), 'icon' => '🏠' ),
-			'bot-control'    => array( 'label' => __( 'Bot Control', 'agentgarrison' ), 'icon' => '🤖' ),
-			'agent-control'  => array( 'label' => __( 'Agent Control', 'agentgarrison' ), 'icon' => '🛡️' ),
-			'mcp'            => array( 'label' => __( 'MCP for Agents', 'agentgarrison' ), 'icon' => '🔌' ),
-			'llms-txt'       => array( 'label' => __( 'llms.txt', 'agentgarrison' ), 'icon' => '📄' ),
-			'markdown'       => array( 'label' => __( 'Markdown', 'agentgarrison' ), 'icon' => '📝' ),
-			'analytics'      => array( 'label' => __( 'Analytics', 'agentgarrison' ), 'icon' => '📊' ),
-			'referrals'      => array( 'label' => __( 'Referrals', 'agentgarrison' ), 'icon' => '🔗' ),
-			'content-scorer' => array( 'label' => __( 'Content Scorer', 'agentgarrison' ), 'icon' => '✍️' ),
-			'schema'         => array( 'label' => __( 'Schema', 'agentgarrison' ), 'icon' => '🗂️' ),
-			'citation-monitor' => array( 'label' => __( 'Citation Monitor', 'agentgarrison' ), 'icon' => '🔎' ),
-			'reports'        => array( 'label' => __( 'Reports', 'agentgarrison' ), 'icon' => '📑' ),
-			'settings'       => array( 'label' => __( 'Settings', 'agentgarrison' ), 'icon' => '⚙️' ),
+		// Grouped by the four things the plugin does for a site owner. Tab slugs are
+		// unchanged, so saved links and bookmarks keep working.
+		$nav_groups = array(
+			''                                  => array(
+				'dashboard' => array( 'label' => __( 'Dashboard', 'agentgarrison' ), 'icon' => '🏠' ),
+			),
+			__( 'Visibility', 'agentgarrison' ) => array(
+				'analytics'        => array( 'label' => __( 'Bot Analytics', 'agentgarrison' ), 'icon' => '📊' ),
+				'referrals'        => array( 'label' => __( 'AI Referrals', 'agentgarrison' ), 'icon' => '🔗' ),
+				'citation-monitor' => array( 'label' => __( 'Citation Monitor', 'agentgarrison' ), 'icon' => '🔎' ),
+			),
+			__( 'Control', 'agentgarrison' )    => array(
+				'bot-control'   => array( 'label' => __( 'Bot Control', 'agentgarrison' ), 'icon' => '🤖' ),
+				'agent-control' => array( 'label' => __( 'Agent Control', 'agentgarrison' ), 'icon' => '🛡️' ),
+				'mcp'           => array( 'label' => __( 'MCP for Agents', 'agentgarrison' ), 'icon' => '🔌' ),
+			),
+			__( 'Optimize', 'agentgarrison' )   => array(
+				'content-scorer' => array( 'label' => __( 'Content Scorer', 'agentgarrison' ), 'icon' => '✍️' ),
+				'schema'         => array( 'label' => __( 'Schema', 'agentgarrison' ), 'icon' => '🗂️' ),
+				'llms-txt'       => array( 'label' => __( 'llms.txt', 'agentgarrison' ), 'icon' => '📄' ),
+				'markdown'       => array( 'label' => __( 'Markdown', 'agentgarrison' ), 'icon' => '📝' ),
+			),
+			__( 'Reporting', 'agentgarrison' )  => array(
+				'reports'  => array( 'label' => __( 'Reports', 'agentgarrison' ), 'icon' => '📑' ),
+				'settings' => array( 'label' => __( 'Settings', 'agentgarrison' ), 'icon' => '⚙️' ),
+			),
 		);
 
 		$tab_module = self::tab_module_map();
@@ -237,29 +280,131 @@ class Rayetun_AG_Admin {
 					alt="" width="28" height="28">
 				<span class="agentgarrison-sidebar__name">AgentGarrison</span>
 			</div>
-			<nav class="agentgarrison-sidebar__nav">
+			<nav class="agentgarrison-sidebar__nav" aria-label="<?php esc_attr_e( 'AgentGarrison sections', 'agentgarrison' ); ?>">
 				<?php
-				foreach ( $nav_items as $tab_id => $item ) :
-					// Skip tabs whose module is disabled.
-					if ( isset( $tab_module[ $tab_id ] ) && ! Rayetun_AG_Modules::is_enabled( $tab_module[ $tab_id ] ) ) {
+				foreach ( $nav_groups as $group_label => $nav_items ) :
+					// Skip tabs whose module is disabled; skip a group left empty.
+					$nav_items = array_filter(
+						$nav_items,
+						static function ( $tab_id ) use ( $tab_module ) {
+							return ! isset( $tab_module[ $tab_id ] ) || Rayetun_AG_Modules::is_enabled( $tab_module[ $tab_id ] );
+						},
+						ARRAY_FILTER_USE_KEY
+					);
+					if ( empty( $nav_items ) ) {
 						continue;
 					}
-					?>
+					if ( '' !== $group_label ) :
+						?>
+						<div class="agentgarrison-nav-group" role="presentation"><?php echo esc_html( $group_label ); ?></div>
+						<?php
+					endif;
+					foreach ( $nav_items as $tab_id => $item ) :
+						$rayetun_ag_is_active = $active_tab === $tab_id;
+						?>
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=agentgarrison&tab=' . $tab_id ) ); ?>"
-					   class="agentgarrison-nav-item <?php echo $active_tab === $tab_id ? 'is-active' : ''; ?>">
-						<span class="agentgarrison-nav-item__icon"><?php echo esc_html( $item['icon'] ); ?></span>
+					   class="agentgarrison-nav-item <?php echo $rayetun_ag_is_active ? 'is-active' : ''; ?>"<?php echo $rayetun_ag_is_active ? ' aria-current="page"' : ''; ?>>
+						<span class="agentgarrison-nav-item__icon" aria-hidden="true"><?php echo esc_html( $item['icon'] ); ?></span>
 						<span class="agentgarrison-nav-item__label"><?php echo esc_html( $item['label'] ); ?></span>
 					</a>
-				<?php endforeach; ?>
+						<?php
+					endforeach;
+				endforeach;
+				?>
 			</nav>
 			<div class="agentgarrison-sidebar__footer">
-				<button class="agentgarrison-dark-toggle js-dark-toggle" title="<?php esc_attr_e( 'Toggle dark mode', 'agentgarrison' ); ?>">
+				<button type="button" class="agentgarrison-dark-toggle js-dark-toggle" title="<?php esc_attr_e( 'Toggle dark mode', 'agentgarrison' ); ?>" aria-label="<?php esc_attr_e( 'Toggle dark mode', 'agentgarrison' ); ?>" aria-pressed="<?php echo $rayetun_ag_dark ? 'true' : 'false'; ?>">
 					<span class="agentgarrison-dark-toggle__icon"><?php echo $rayetun_ag_dark ? '☀️' : '🌙'; ?></span>
 				</button>
 				<span class="agentgarrison-version">v<?php echo esc_html( RAYETUN_AG_VERSION ); ?></span>
 			</div>
 		</div>
 		<?php
+	}
+
+	// -------------------------------------------------------------------------
+	// Review request
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Whether to show the one-time review request. Only on AgentGarrison screens,
+	 * only to admins, only after 7 days, and only once the plugin has shown the
+	 * owner something real (a real AI bot visit or a real AI referral; demo data
+	 * never counts). "Later" snoozes 30 days; "Don't ask again" and "Leave a
+	 * review" end it for good. Never gates or changes any feature.
+	 *
+	 * @return bool
+	 */
+	private function should_show_review_request() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+		$state = (array) get_option( 'rayetun_ag_review_notice', array() );
+		if ( ! empty( $state['done'] ) ) {
+			return false;
+		}
+		if ( ! empty( $state['snooze_until'] ) && time() < (int) $state['snooze_until'] ) {
+			return false;
+		}
+		$installed = (int) get_option( 'rayetun_ag_installed_at', time() );
+		if ( time() - $installed < 7 * DAY_IN_SECONDS ) {
+			return false;
+		}
+		return $this->has_real_result();
+	}
+
+	/**
+	 * True when the site has at least one real (non-demo) AI bot visit or referral.
+	 *
+	 * @return bool
+	 */
+	private function has_real_result() {
+		$cached = get_transient( 'rayetun_ag_has_real_result' );
+		if ( false !== $cached ) {
+			return '1' === $cached;
+		}
+		global $wpdb;
+		// Bot visits and referrals are only ever recorded from real traffic (demo
+		// data lives in the Citation Monitor tables). Trap hits and spoofed bots
+		// are not a "result" worth asking about.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$found = (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE honeypot = 0 AND spoofed = 0 LIMIT 1', $wpdb->prefix . Rayetun_AG_DB::BOT_VISITS_TABLE ) )
+			|| (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i LIMIT 1', $wpdb->prefix . Rayetun_AG_DB::REFERRALS_TABLE ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		set_transient( 'rayetun_ag_has_real_result', $found ? '1' : '0', 12 * HOUR_IN_SECONDS );
+		return $found;
+	}
+
+	private function render_review_request() {
+		if ( ! $this->should_show_review_request() ) {
+			return;
+		}
+		?>
+		<div class="agentgarrison-review-request js-review-request" role="region" aria-label="<?php esc_attr_e( 'Review request', 'agentgarrison' ); ?>">
+			<p>
+				<strong><?php esc_html_e( 'Is AgentGarrison useful?', 'agentgarrison' ); ?></strong>
+				<?php esc_html_e( 'It has been watching AI bots on your site for a while now. If it helped, a short review on WordPress.org helps other site owners find it. It is free and always will be.', 'agentgarrison' ); ?>
+			</p>
+			<p class="agentgarrison-review-request__actions">
+				<a class="agentgarrison-btn agentgarrison-btn--primary agentgarrison-btn--sm js-review-action" data-action="done" href="https://wordpress.org/support/plugin/agentgarrison/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Leave a review', 'agentgarrison' ); ?></a>
+				<button type="button" class="agentgarrison-btn agentgarrison-btn--secondary agentgarrison-btn--sm js-review-action" data-action="later"><?php esc_html_e( 'Maybe later', 'agentgarrison' ); ?></button>
+				<button type="button" class="agentgarrison-link-btn js-review-action" data-action="done"><?php esc_html_e( "Don't ask again", 'agentgarrison' ); ?></button>
+			</p>
+		</div>
+		<?php
+	}
+
+	public function handle_review_notice() {
+		check_ajax_referer( 'rayetun_ag_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Forbidden', 'agentgarrison' ) ), 403 );
+		}
+		$choice = isset( $_POST['choice'] ) ? sanitize_key( wp_unslash( $_POST['choice'] ) ) : '';
+		$state  = 'later' === $choice
+			? array( 'snooze_until' => time() + 30 * DAY_IN_SECONDS )
+			: array( 'done' => 1 );
+		update_option( 'rayetun_ag_review_notice', $state, false );
+		wp_send_json_success();
 	}
 
 	// -------------------------------------------------------------------------

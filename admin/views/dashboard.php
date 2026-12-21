@@ -93,8 +93,38 @@ $rayetun_ag_ring_color    = $rayetun_ag_score >= 70 ? '#2E7D32' : ( $rayetun_ag_
 					?>
 				</span>
 			</div>
+			<?php
+			// Most important first; show the top 3 and fold the rest away so the
+			// owner sees what to do next, not a wall of tasks.
+			$rayetun_ag_rank = array( 'high' => 0, 'medium' => 1, 'low' => 2 );
+			uasort( $rayetun_ag_actionable, function ( $a, $b ) use ( $rayetun_ag_rank ) {
+				return ( $rayetun_ag_rank[ $a['priority'] ?? 'low' ] ?? 2 ) <=> ( $rayetun_ag_rank[ $b['priority'] ?? 'low' ] ?? 2 );
+			} );
+			$rayetun_ag_top  = array_slice( $rayetun_ag_actionable, 0, 3 );
+			$rayetun_ag_rest = array_slice( $rayetun_ag_actionable, 3 );
+			?>
+			<p class="agentgarrison-card__desc"><?php esc_html_e( 'Start with these. Each one makes your site easier for AI assistants to read and cite.', 'agentgarrison' ); ?></p>
 			<div class="agentgarrison-checklist">
-				<?php foreach ( $rayetun_ag_actionable as $rayetun_ag_ci ) :
+				<?php
+				foreach ( array( $rayetun_ag_top, $rayetun_ag_rest ) as $rayetun_ag_part => $rayetun_ag_items ) :
+					if ( empty( $rayetun_ag_items ) ) {
+						continue;
+					}
+					if ( 1 === $rayetun_ag_part ) :
+						?>
+				<details class="agentgarrison-checklist-more">
+					<summary class="agentgarrison-link">
+						<?php
+						printf(
+							/* translators: %d: number of further tasks */
+							esc_html( _n( 'Show %d more task', 'Show %d more tasks', count( $rayetun_ag_items ), 'agentgarrison' ) ),
+							absint( count( $rayetun_ag_items ) )
+						);
+						?>
+					</summary>
+						<?php
+					endif;
+					foreach ( $rayetun_ag_items as $rayetun_ag_ci ) :
 					$rayetun_ag_priority_map = array(
 						'high'   => array( 'label' => __( 'High', 'agentgarrison' ),   'class' => 'is-high' ),
 						'medium' => array( 'label' => __( 'Medium', 'agentgarrison' ), 'class' => 'is-medium' ),
@@ -121,7 +151,13 @@ $rayetun_ag_ring_color    = $rayetun_ag_score >= 70 ? '#2E7D32' : ( $rayetun_ag_
 					</a>
 					<?php endif; ?>
 				</div>
-				<?php endforeach; ?>
+					<?php
+					endforeach;
+					if ( 1 === $rayetun_ag_part ) {
+						echo '</details>';
+					}
+				endforeach;
+				?>
 			</div>
 		</div>
 		<?php endif; ?>
@@ -163,6 +199,79 @@ $rayetun_ag_ring_color    = $rayetun_ag_score >= 70 ? '#2E7D32' : ( $rayetun_ag_
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>
+		</div>
+
+		<!-- What works on this site -->
+		<?php
+		$rayetun_ag_wp_ver  = (string) get_bloginfo( 'version' );
+		$rayetun_ag_ai_kind = Rayetun_AG_AI_Provider::active_backend();
+		$rayetun_ag_pretty  = (bool) get_option( 'permalink_structure' );
+		$rayetun_ag_compat  = array(
+			array(
+				'state' => 'ok',
+				/* translators: %s: WordPress version */
+				'label' => sprintf( __( 'WordPress %s', 'agentgarrison' ), $rayetun_ag_wp_ver ),
+				'note'  => __( 'Bot control, llms.txt, Markdown, schema, analytics and reports work on every supported version.', 'agentgarrison' ),
+			),
+			array(
+				'state' => $rayetun_ag_pretty ? 'ok' : 'warn',
+				'label' => __( 'Pretty permalinks', 'agentgarrison' ),
+				'note'  => $rayetun_ag_pretty
+					? __( 'On. /llms.txt and the per-page Markdown links resolve.', 'agentgarrison' )
+					: __( 'Off. Choose any setting other than Plain under Settings → Permalinks so /llms.txt can be served.', 'agentgarrison' ),
+			),
+			array(
+				'state' => 'none' !== $rayetun_ag_ai_kind ? 'ok' : 'off',
+				'label' => __( 'AI provider', 'agentgarrison' ),
+				'note'  => 'none' !== $rayetun_ag_ai_kind
+					? __( 'Connected. Citation Monitor can check real AI answers.', 'agentgarrison' )
+					: __( 'Not connected. Citation Monitor shows sample data until you connect one.', 'agentgarrison' ),
+			),
+			array(
+				'state' => Rayetun_AG_MCP::abilities_available() ? 'ok' : 'off',
+				'label' => __( 'Abilities API (WordPress 6.9+)', 'agentgarrison' ),
+				'note'  => Rayetun_AG_MCP::abilities_available()
+					? __( 'Available. AgentGarrison registers its read-only abilities.', 'agentgarrison' )
+					: __( 'Not on this version. MCP and Agent Control wait for WordPress 6.9+.', 'agentgarrison' ),
+			),
+			array(
+				'state' => Rayetun_AG_MCP::mcp_adapter_active() ? 'ok' : 'off',
+				'label' => __( 'MCP Adapter plugin', 'agentgarrison' ),
+				'note'  => Rayetun_AG_MCP::mcp_adapter_active()
+					? __( 'Active. AI agents can connect to your site over MCP.', 'agentgarrison' )
+					: __( 'Not active. Only needed if you want AI agents to connect over MCP.', 'agentgarrison' ),
+			),
+			array(
+				'state' => Rayetun_AG_Agent_Control::audit_log_supported() ? 'ok' : 'off',
+				'label' => __( 'Agent activity log (WordPress 7.1+)', 'agentgarrison' ),
+				'note'  => Rayetun_AG_Agent_Control::audit_log_supported()
+					? __( 'Available. Agent actions are recorded when Agent Control is on.', 'agentgarrison' )
+					: __( 'Needs WordPress 7.1 or later.', 'agentgarrison' ),
+			),
+		);
+		if ( Rayetun_AG_Honeypot::behind_proxy() ) {
+			$rayetun_ag_compat[] = array(
+				'state' => 'warn',
+				'label' => __( 'Proxy or CDN detected', 'agentgarrison' ),
+				'note'  => __( 'Some CDNs (Cloudflare included) block AI crawlers by default before they reach WordPress. If you want AI assistants to read your site, allow them in your CDN settings too. Pages a CDN serves from its cache are not counted in Bot Analytics.', 'agentgarrison' ),
+			);
+		}
+		$rayetun_ag_state_label = array(
+			'ok'   => __( 'Working', 'agentgarrison' ),
+			'off'  => __( 'Not active', 'agentgarrison' ),
+			'warn' => __( 'Check this', 'agentgarrison' ),
+		);
+		?>
+		<div class="agentgarrison-card agentgarrison-compat-card">
+			<h2 class="agentgarrison-card__title"><?php esc_html_e( 'What works on this site', 'agentgarrison' ); ?></h2>
+			<ul class="agentgarrison-compat">
+				<?php foreach ( $rayetun_ag_compat as $rayetun_ag_row ) : ?>
+				<li>
+					<span class="agentgarrison-compat__state is-<?php echo esc_attr( $rayetun_ag_row['state'] ); ?>"><?php echo esc_html( $rayetun_ag_state_label[ $rayetun_ag_row['state'] ] ); ?></span>
+					<span><strong><?php echo esc_html( $rayetun_ag_row['label'] ); ?></strong> — <?php echo esc_html( $rayetun_ag_row['note'] ); ?></span>
+				</li>
+				<?php endforeach; ?>
+			</ul>
 		</div>
 
 	</div>
