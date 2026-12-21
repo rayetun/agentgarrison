@@ -3,35 +3,38 @@ Contributors:      rayetun
 Donate link:       https://wise.com/pay/me/mdrayhanu2
 Tags:              ai-bot, ai-seo, geo, llms.txt, ai visibility
 Requires at least: 6.2
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        1.2.2
+Stable tag:        1.3.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
-AI visibility toolkit: GEO/AEO optimization, llms.txt, AI bot & agent control, and citation tracking for ChatGPT, Perplexity, Claude & Gemini.
+See if ChatGPT, Gemini, Claude & Perplexity mention your site in their answers, and choose which AI bots can read or use it. Free, no sign-up.
 
 == Description ==
 
-**AgentGarrison** is an AI visibility toolkit for WordPress. It helps your site get discovered, understood, and cited by AI assistants such as ChatGPT, Perplexity, Gemini, and Claude, while giving you precise control over which AI crawlers can access your content.
+AgentGarrison answers two questions about your WordPress site. Do AI assistants such as ChatGPT, Gemini, Claude and Perplexity mention you in their answers? And which AI bots and agents may read or act on your site?
 
-**Citation Monitor is the standout feature of AgentGarrison:** it queries AI assistants for your target questions and reports whether your site is actually cited, with a per-competitor breakdown, so you can measure and track your AI visibility over time — not only publish signals for AI to read, but see the result.
+It runs on your own site. There is no account to create, and nothing is sent anywhere unless you turn on a feature that needs it.
 
-**It combines fifteen modules in one plugin:** AI bot access control, AI agent control (Abilities/MCP governance for WordPress 7.1), read-only MCP content tools for AI agents, llms.txt generation with a built-in validator, Markdown output for AI agents, an AI-ready Q&A block, local bot analytics with a live activity feed, LLM referral tracking, an AI readability content scorer, structured data with E-E-A-T trust signals, a citation monitor, a honeypot bot trap, email reports, white-label reports, and a composite AI Visibility Score.
+**See whether AI mentions you.** Citation Monitor asks AI assistants the questions your customers ask and records whether your site appears in the answer, alongside the competitors that do. The LLM Referral Tracker shows the visitors who click through from those answers.
 
-**Everything runs on your own WordPress install:** analytics, logs, and settings live in your own database, and every core feature works with no account and no external service. The only optional outbound calls — the Citation Monitor and the AI assists — use the WordPress 7.0+ core AI Client (or your own key); see External Services below.
+**Decide what AI may do on your site.** Bot Control sets which AI crawlers can read your content, so you can block AI training bots while still letting AI search bots in. Agent Control decides which site actions AI agents may run, and logs every one.
 
-= How AgentGarrison is organised =
+= Four things it does =
 
-* **Modular & local-first**: enable only the modules you use; analytics, logs, and scores stay in your own database — no signup or API key required
-* **Built on WordPress standards**: on WordPress 7.0+ it uses the core AI Client, so providers are configured once under Settings → Connectors and credentials are managed by core, not the plugin
-* **Plays well with SEO plugins**: schema output defers overlapping types when another SEO plugin is active, preventing duplicate markup
+* **Visibility**: Citation Monitor, LLM Referral Tracker and AI Bot Analytics show where AI already finds you.
+* **Control**: Bot Control, Agent Control and MCP for Agents decide which bots and agents get in, and what they may do.
+* **Optimize**: Content Scorer, Schema, llms.txt, Markdown for Agents and the AI Q&A block make your pages easier for AI to read and quote.
+* **Reporting**: an AI Visibility Score, email digests and white-label reports, all free.
+
+Everything is modular: turn on only what you use. Analytics, logs and scores stay in your own database. On WordPress 7.0+ AI features use the core AI Client, so you connect a provider once under Settings → Connectors and WordPress keeps the credentials. Schema output steps aside when Yoast SEO or Rank Math already covers a type, so you never get duplicate markup.
 
 ---
 
 = 🤖 AI Bot Control =
 
-Take back control of who can crawl your site. AgentGarrison ships with a built-in database of **26+ known AI bots** across five categories — AI Trainers, AI Assistants, AI Search Engines, General Scrapers, and SEO Crawlers.
+Take back control of who can crawl your site. AgentGarrison ships with a built-in database of **30 known AI bots** across five categories — AI Trainers, AI Assistants, AI Search Engines, General Scrapers, and SEO Crawlers.
 
 * **Category-level rules** — allow or block entire categories with one click (e.g. block all AI training bots while keeping AI search bots)
 * **Per-bot overrides** — fine-tune individual bots like GPTBot, ClaudeBot, or Bytespider independently of their category
@@ -39,13 +42,13 @@ Take back control of who can crawl your site. AgentGarrison ships with a built-i
 * **robots.txt enforcement** — rules are injected into your live `/robots.txt` automatically via WordPress's native filter
 * **X-Robots-Tag header injection** — optional HTTP header block for bots that ignore robots.txt (`noai, noimageai`)
 * **Import wizard** — reads your existing `robots.txt` on first setup and maps it to the known bot list so no previous configuration is lost
-* **Per-bot "Last Seen" timestamps** — see exactly when each bot last visited your site
+* **Per-bot "Last Seen" timestamps** — see when each bot last visited your site. Google-Extended and Applebot-Extended are robots.txt rules that Google and Apple read; they never visit, so they are labelled "robots.txt rule only"
 
 ---
 
-= 🛡️ AI Agent Control (WordPress 7.1) =
+= 🛡️ AI Agent Control =
 
-WordPress 7.1 mapped the Abilities API onto MCP, so AI agents can now *run actions* on your site — not just read it. Agent Control is the write/act counterpart to Bot Control: govern which Abilities agents may access over MCP (allow or block a whole category, or override individual Abilities — built on the core `mcp_exposed_abilities` filter, off by default so activation never disrupts an existing setup), and keep a local audit log of every Ability execution (Ability, who, source, outcome), pruned on your retention schedule. Dormant on WordPress 6.x; activates automatically once the Abilities API is present.
+With the WordPress Abilities API and the MCP Adapter plugin, AI agents can *run actions* on your site, not just read it. Agent Control is the counterpart to Bot Control: choose which Abilities agents may reach over MCP (allow or block a whole category, or single Abilities, using the core `mcp_exposed_abilities` filter; off by default so activation never changes an existing setup), and keep a local log of every Ability an agent runs (which one, who, source, outcome), pruned on your retention schedule. Exposure control works from WordPress 6.9; the activity log needs WordPress 7.1, because that is when WordPress started reporting executions. The dashboard's "What works on this site" panel shows the status.
 
 ---
 
@@ -57,9 +60,9 @@ Let AI agents *query* your published content over the Model Context Protocol, us
 
 = 📄 llms.txt Generator =
 
-`llms.txt` is the emerging standard that tells AI models what your site is about and which pages matter most.
+`llms.txt` is a proposed standard for describing your site to AI tools. Adoption is growing, but no major AI provider has confirmed using it for answers or rankings yet. AgentGarrison generates and validates it for you at no cost, so you are ready if they do. To see whether AI actually mentions you, use Citation Monitor.
 
-* **Auto-generated at `/llms.txt` and `/llms-full.txt`** — always up to date, no manual editing
+* **Auto-generated at `/llms.txt` and `/llms-full.txt`** — always up to date, no manual editing. `/llms-full.txt` includes the full text of each listed page. Password-protected, private and draft content is never included
 * **Customisable site context** — write one sentence describing your site; AI models use it when answering questions about your topic
 * **Spec-compliant output** — proper Markdown with an H1 title, summary blockquote, and `[name](url)` hyperlink lists, exactly as the llms.txt standard (llmstxt.org) requires
 * **Excluded section** — pages you exclude are listed in their own section so AI models know they're deliberately hidden
@@ -68,7 +71,6 @@ Let AI agents *query* your published content over the Model Context Protocol, us
 * **robots.txt discovery line** — automatically adds `Llms-txt:` to your robots.txt
 * **Custom additions** — append your own links or sections (docs, pricing, partner sites) to the end of the auto-generated file, or switch on full manual override to write the entire file yourself
 * **Validator & insights** — checks your file against the spec and shows file size, estimated tokens, and the included/excluded page breakdown
-* **Live preview** — see your generated llms.txt inside the admin panel, with copy and download buttons
 * **Static file option (opt-in)** — for hosts that 404 the virtual file (e.g. WP Engine), optionally write a real llms.txt to your web root; off by default
 
 ---
@@ -101,8 +103,9 @@ A Gutenberg block for question-and-answer content, designed to be extraction-fri
 
 Know exactly which AI systems are crawling your site, how often, and which pages they're most interested in.
 
-* **Real-time bot identification** — matches incoming User-Agent strings against all 26+ known bots and logs every visit
-* **Visit deduplication** — prevents database bloat when a bot crawls 500 pages in one session
+* **Bot identification** — matches each request that reaches WordPress against 30 known AI bots by user-agent. Bots name themselves, so treat these as claimed identities: anyone can send a GPTBot user-agent
+* **Honest counts** — pages a cache or CDN serves without reaching WordPress are not counted, and repeat fetches within an hour count once, so the numbers are a floor, not inflated
+* **Flood-safe** — per-minute write limits and table size caps keep a misbehaving crawler from filling your database
 * **Traffic spike alerts** — email notification when any bot's 24-hour visit rate is 3× above its 7-day baseline
 * **Interactive charts** — timeline and donut charts (Chart.js, bundled locally) show bot traffic trends over 7, 30, and 90-day windows
 * **Top pages table** — see exactly which of your pages AI bots are targeting most
@@ -114,7 +117,7 @@ Know exactly which AI systems are crawling your site, how often, and which pages
 
 When someone asks ChatGPT a question and it recommends your article, that visitor clicks through to your site. AgentGarrison catches those visits.
 
-* **Detects referrals from ChatGPT, Perplexity, Gemini, Claude, and Copilot** — via HTTP Referer header and UTM source parameters
+* **Detects referrals from ChatGPT, Perplexity, Gemini, Claude, and Copilot** — via the Referer header and UTM source tags (ChatGPT tags its links `utm_source=chatgpt.com`, which is caught even when the browser sends no Referer)
 * **Platform breakdown** — see which AI platform sends the most traffic and which pages get cited
 * **Post list column** — an "AI Citations" count badge appears next to each article in your post list
 * **CSV export** — download your full referral log
@@ -131,7 +134,7 @@ AI models prefer content that is clear, well-structured, and fact-dense. The Con
 4. **Reading Level (20%)** — approximate grade level optimised for AI comprehension
 5. **Clarity (15%)** — penalises vague language that confuses AI models
 
-Scores appear in a post editor sidebar metabox, an "AI Score" post list column, and a bulk dashboard with filtering and pagination. Fix the lowest-scoring posts first for the fastest gains.
+Scores appear in a sidebar box when editing posts and pages, an "AI Score" post list column, and a bulk dashboard with filtering and pagination. Fix the lowest-scoring posts first for the fastest gains.
 
 ---
 
@@ -151,9 +154,7 @@ Help AI models and Google understand your content with a connected JSON-LD `@gra
 * **Author (Person)** — structured author data linked to articles, with optional credentials (job title, expertise, profile links) from the user profile
 * **Trust & Editorial signals (E-E-A-T)** — publishingPrinciples, ethicsPolicy, correctionsPolicy, ownership/funding, founding date, and official profile links (sameAs), plus per-post "reviewed by / last reviewed" — the trust signals AI engines and Google use to decide whether to cite you
 * **Per-post control** — a Schema metabox lets you exclude any post, disable specific types, or set a content reviewer, with a live JSON-LD preview
-* **Full-page preview** — see the complete `@graph` for any post right in the admin
-* **Schema validator** — reports which types are emitted, flags missing recommended properties, shows a Yoast/Rank Math conflict report, and links straight to Google's Rich Results Test
-* **Smart conflict detection** — automatically skips Article schema when Yoast SEO or Rank Math is active to prevent duplicate markup
+* **Preview and validator** — see the full `@graph` for any post, check which types are emitted and which recommended properties are missing, with a link to Google's Rich Results Test
 
 ---
 
@@ -165,12 +166,7 @@ A single composite 0–100 score — shown on the dashboard as a ring gauge — 
 
 = Compatible With =
 
-* Yoast SEO
-* Rank Math
-* AEO God Mode
-* All in One SEO
-* WooCommerce (product post type support in llms.txt)
-* All major WordPress themes
+Yoast SEO, Rank Math, All in One SEO, WooCommerce (products in llms.txt and Product schema), and any standard WordPress theme.
 
 == Installation ==
 
@@ -185,7 +181,25 @@ A single composite 0–100 score — shown on the dashboard as a ring gauge — 
 == Frequently Asked Questions ==
 
 = Does AgentGarrison require an external account or API key? =
-No external account is needed. Every feature works entirely on your WordPress install. No account, no API key, no data sent to external servers. API keys are only needed if you want live citation data from real AI platforms.
+No. There is no AgentGarrison account, and every feature works on your own WordPress install. The only thing that needs an AI provider is a live Citation Monitor check (see below).
+
+= Does llms.txt get me cited by AI? =
+Not on its own, as far as anyone can show today. llms.txt is a proposed standard; no major AI provider has confirmed using it for answers or rankings yet. AgentGarrison generates and validates it at no cost so you are ready if they do. To see whether AI actually mentions you, use Citation Monitor.
+
+= How accurate are the AI bot counts? =
+Treat them as a floor. Page caches and CDNs such as Cloudflare can answer or block bot requests before WordPress runs, and Cloudflare blocks many AI crawlers by default. Any visitor can also claim to be GPTBot: AgentGarrison identifies bots by the name they send and does not yet check them against the AI companies' published IP ranges. Google-Extended and Applebot-Extended are robots.txt rules only and never appear in traffic.
+
+= What is Demo Mode in Citation Monitor? =
+Sample results built from your own posts so you can see how the screen works before connecting anything. They are labelled "Sample data", never count toward your score, alerts or reports, and can be cleared with one click.
+
+= What does a live citation check cost? =
+AgentGarrison charges nothing. A live check sends each tracked question once to each AI provider you connect, so any cost is your own provider's API usage. You can track up to 25 questions, which keeps that cost predictable. With the WordPress 7.0+ AI Client, AgentGarrison never sees your provider key.
+
+= Why does Agent Control say it is not active? =
+It needs the WordPress Abilities API (WordPress 6.9+), and its activity log needs WordPress 7.1+. The dashboard's "What works on this site" panel shows the status of each part and why.
+
+= Can the honeypot lock me out? =
+No. The optional soft-block never applies to logged-in users, the login page, wp-admin, AJAX, REST or cron. Behind a proxy or CDN, where many visitors share one address, it pauses itself and tells you so.
 
 = Will this conflict with Yoast SEO or Rank Math? =
 No. AgentGarrison is designed to work alongside your existing SEO plugin. The llms.txt and robots.txt modules use WordPress filter hooks and do not overwrite any files directly.
@@ -197,7 +211,7 @@ llms.txt is an emerging standard (similar to robots.txt for search engines) that
 Some managed hosts (such as WP Engine and other nginx setups) try to serve any .txt request as a static file and return a 404 before WordPress runs. On the llms.txt tab, enable "Write a static llms.txt file to my site root" — AgentGarrison will write a real /llms.txt to your web root so the host serves it directly. This option is off by default; the virtual file works on most hosts. If your host's root isn't writable, ask your host to route /llms.txt through WordPress (the same nginx rule used for the virtual robots.txt), or re-save Permalinks under Settings → Permalinks. The llms.txt page shows a live health-check status so you can confirm it's resolving.
 
 = Which AI bots does AgentGarrison track? =
-AgentGarrison tracks 26+ known AI bots including GPTBot (OpenAI), ChatGPT-User (OpenAI), ClaudeBot (Anthropic), PerplexityBot, Google-Extended, Bytespider (TikTok), CCBot (Common Crawl), Diffbot, Amazonbot, Applebot-Extended, YouBot, PetalBot, Meta-ExternalAgent, and more.
+AgentGarrison tracks 30 known AI bots including GPTBot, OAI-SearchBot and ChatGPT-User (OpenAI), ClaudeBot, Claude-SearchBot and Claude-User (Anthropic), PerplexityBot and Perplexity-User, Google-Extended, Bytespider (TikTok), CCBot (Common Crawl), Diffbot, Amazonbot, Applebot-Extended, YouBot, PetalBot, Meta-ExternalAgent, and more.
 
 = Can I block AI bots from scraping my content for training? =
 Yes. In Bot Control, set AI Trainers to "Block" and AgentGarrison will add the appropriate robots.txt Disallow rules. Optionally enable X-Robots-Tag header injection for bots that ignore robots.txt.
@@ -217,7 +231,7 @@ AgentGarrison logs the IP address and User-Agent of bots that crawl your site (a
 * AgentGarrison adds suggested text to **Settings → Privacy → Policy Guide**, and integrates with WordPress's built-in **Tools → Export/Erase Personal Data** so you can fulfil data-subject requests.
 
 = Do I need an API key for the Citation Monitor? =
-No. The Citation Monitor ships with a Demo Mode that generates realistic citation examples from your own posts, so you can explore the feature with no account or key. API keys are only needed if you want live citation data from real AI platforms.
+Not to try it: Demo Mode shows sample results from your own posts. For real answers, connect a provider under Settings → Connectors on WordPress 7.0+, or paste your own OpenAI, Anthropic or Perplexity key. Saved keys are never shown back in the page; you see only the last four characters.
 
 == Screenshots ==
 
@@ -229,6 +243,25 @@ No. The Citation Monitor ships with a Demo Mode that generates realistic citatio
 6. Settings — Premium module toggle screen
 
 == Changelog ==
+
+= 1.3.0 =
+Trust and clarity release. No new modules; existing ones are safer, more honest and easier to understand.
+
+* Security — password-protected posts are never exposed to AI tools: they are kept out of llms.txt, llms-full.txt, /llms-docs/ pages, Markdown for Agents, FAQ/HowTo schema and the MCP tools.
+* Security — saved AI provider keys are no longer printed into the Citation Monitor page; you see "Saved — ends in …abcd" and can replace or remove a key.
+* Security — the optional honeypot soft-block can no longer lock out the site owner (logged-in users, login, admin, AJAX, REST and cron are exempt) and pauses itself behind a proxy or CDN.
+* Reliability — per-minute write limits, one honeypot record per address per hour, and table size caps stop a misbehaving crawler from flooding the database.
+* Cost control — Citation Monitor tracks up to 25 questions of up to 200 characters, so live checks have a predictable provider cost.
+* llms-full.txt now contains the full text of each listed page (it was the same as llms.txt). The llms.txt routes no longer redirect to a trailing slash on some hosts.
+* Referral Tracker now recognises ChatGPT's `utm_source=chatgpt.com` tag, catching ChatGPT visits that arrive without a Referer.
+* Clearer admin: the sidebar is grouped into Visibility, Control, Optimize and Reporting; the dashboard shows the top 3 fixes and a "What works on this site" compatibility panel; Citation Monitor labels sample data plainly; Analytics explains how visits are counted.
+* Agent Control explains that its activity log needs WordPress 7.1 when the Abilities API is present but older.
+* Bot list: added OAI-SearchBot, Claude-SearchBot, Claude-User and Perplexity-User (now 30 bots). Google-Extended and Applebot-Extended are labelled as robots.txt rules, since they never visit.
+* The score and llms.txt-exclude boxes now appear only on post types where they apply (not on WooCommerce products).
+* Accessibility: visible keyboard focus, labelled navigation, current-page and pressed states, and announced save messages. All admin strings are translatable.
+* Deactivation now clears every scheduled task; uninstall also removes AgentGarrison's transients.
+* A one-time, dismissible review request appears on AgentGarrison screens only, after a week of real use.
+* Tested up to WordPress 7.2.
 
 = 1.2.2 =
 * Fix — the "AI Score" and "AI Citations" list columns are now limited to the blog Posts screen. They were also being added to other post-type lists (such as the WooCommerce Products table), where they appeared as a broken, narrow empty column.
@@ -265,6 +298,9 @@ No. The Citation Monitor ships with a Demo Mode that generates realistic citatio
 * Privacy: suggested privacy-policy text and integration with WordPress Export/Erase Personal Data tools. Everything runs locally on your own site.
 
 == Upgrade Notice ==
+= 1.3.0 =
+Security and clarity update: keeps password-protected posts away from AI tools, stops showing saved API keys in the page, and makes the honeypot safe behind CDNs. Recommended for all sites.
+
 = 1.2.2 =
 Fixes a stray, broken column AgentGarrison added to the WooCommerce Products list and other custom post-type lists.
 
@@ -288,29 +324,32 @@ The optional AI assists — "Suggest with AI" for your llms.txt summary, and "Ge
 
 On WordPress 7.0 and later, Citation Monitor uses the built-in core AI Client instead of the direct API calls below. In that case the site owner configures the AI provider once under Settings → Connectors, WordPress core manages the credentials and the outbound request, and AgentGarrison does not send data to any AI provider directly. The direct integrations below apply only on WordPress 6.x, or when a core AI provider is not configured.
 
-**llms.txt Health Check — self-ping (not a third party)**
+**llms.txt Health Check — self-request (not a third party)**
 The health check requests your own site's `/llms.txt` URL using `wp_remote_get()` to confirm it is reachable. This is a request from your server to itself. No data is sent to any third party.
+
+**robots.txt import — self-request (not a third party)**
+The Bot Control import wizard reads your own site's `/robots.txt` once, when you click Import, so your existing rules can be mapped to the bot list. No data is sent to any third party.
 
 **Anthropic (Claude) — Citation Monitor (optional)**
 Only used if you enter an Anthropic API key in Citation Monitor. When a scan runs, AgentGarrison sends your tracked questions to Anthropic's Messages API to determine whether your pages are cited.
 Data sent: your tracked question strings and your API key.
-Sent when: only when an Anthropic API key is saved and a citation scan runs.
+Sent when: only when an Anthropic API key is saved and a citation scan runs (on your chosen schedule or when you click Run Live Scan).
 Service URL: https://www.anthropic.com
 Terms of Service: https://www.anthropic.com/legal/consumer-terms
 Privacy Policy: https://www.anthropic.com/legal/privacy
 
 **OpenAI (ChatGPT) — Citation Monitor (optional)**
-Only used if you enter an OpenAI API key in Citation Monitor. When the daily scan runs, AgentGarrison sends your tracked keywords to OpenAI's Chat Completions API to determine whether your pages are cited.
-Data sent: your tracked keyword strings and your API key.
-Sent when: only when an OpenAI API key is saved and the daily citation scan runs.
+Only used if you enter an OpenAI API key in Citation Monitor. When a scan runs, AgentGarrison sends your tracked questions to OpenAI's Chat Completions API to determine whether your pages are cited.
+Data sent: your tracked question strings and your API key.
+Sent when: only when an OpenAI API key is saved and a citation scan runs (on your chosen schedule or when you click Run Live Scan).
 Service URL: https://openai.com
 Terms of Service: https://openai.com/policies/terms-of-use/
 Privacy Policy: https://openai.com/policies/privacy-policy/
 
 **Perplexity — Citation Monitor (optional)**
-Only used if you enter a Perplexity API key in Citation Monitor. AgentGarrison sends your tracked keywords to Perplexity's Chat Completions API and reads the returned citations.
-Data sent: your tracked keyword strings and your API key.
-Sent when: only when a Perplexity API key is saved and the daily citation scan runs.
+Only used if you enter a Perplexity API key in Citation Monitor. AgentGarrison sends your tracked questions to Perplexity's Chat Completions API and reads the returned citations.
+Data sent: your tracked question strings and your API key.
+Sent when: only when a Perplexity API key is saved and a citation scan runs (on your chosen schedule or when you click Run Live Scan).
 Service URL: https://www.perplexity.ai
 Terms of Service: https://www.perplexity.ai/hub/legal/terms-of-service
 Privacy Policy: https://www.perplexity.ai/hub/legal/privacy-policy
