@@ -1,0 +1,631 @@
+/*
+ * agentgarrison.rayetun.com
+ *
+ * The banner's colours: a deep sea blue, a teal for actions and a bright
+ * mint for the one thing to press on dark ground. System fonts only, so no
+ * visitor's browser asks another server for anything.
+ *
+ * Motion only in answer to the visitor (hover, open), and none under
+ * prefers-reduced-motion.
+ */
+
+/* Tokens ------------------------------------------------------------------ */
+body.agdemo {
+	--ag-deep: #0b3a52;
+	--ag-deeper: #072536;
+	--ag-ink: #0a2a38;
+	--ag-muted: #46606b;
+	--ag-fog: #eef7f9;
+	--ag-line: #d7e6ea;
+	--ag-line-strong: #b5ccd3;
+	--ag-accent: #0b6674;
+	--ag-accent-deep: #084f5a;
+	--ag-mint: #5eead4;
+	--ag-mint-hover: #8ff3e2;
+	--ag-mint-soft: #d9f3f6;
+	--ag-on-dark: #eef7f9;
+	--ag-muted-dark: #bcd6dd;
+	--ag-line-dark: rgb(165 243 228 / 0.18);
+
+	--ag-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--ag-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+	--ag-gutter: clamp(1.25rem, 4.5vw, 3rem);
+	--ag-band-y: clamp(4.5rem, 8vw, 7rem);
+	--ag-head-gap: clamp(2.25rem, 4.5vw, 3.5rem);
+	--ag-r-sm: 10px;
+	--ag-r: 16px;
+	--ag-r-lg: 22px;
+	--ag-shadow: 0 1px 2px rgb(7 37 54 / 0.06), 0 10px 28px -14px rgb(7 37 54 / 0.2);
+	--ag-shadow-lg: 0 2px 6px rgb(7 37 54 / 0.08), 0 36px 72px -30px rgb(7 37 54 / 0.45);
+	--ag-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+	background: #fff;
+	color: var(--ag-ink);
+	font-family: var(--ag-font);
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+html:has(body.agdemo) { scroll-padding-top: 5.5rem; }
+
+body.agdemo :where(h1, h2, h3, h4, .wp-block-site-title, .wp-block-post-title) {
+	font-family: var(--ag-font);
+	color: inherit;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+body.agdemo :where(h3, h4) { letter-spacing: -0.012em; }
+body.agdemo :where(p, li, td, summary, figcaption) { text-wrap: pretty; }
+body.agdemo :where(button, input, select, textarea, .wp-block-navigation) { font-family: var(--ag-font); }
+body.agdemo :where(code, kbd) {
+	font-family: var(--ag-mono);
+	font-size: 0.86em;
+	background: rgb(11 58 82 / 0.07);
+	border-radius: 6px;
+	padding: 0.1em 0.38em;
+}
+
+:where(body.agdemo) a { color: var(--ag-accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+:where(body.agdemo) a:hover { color: var(--ag-accent-deep); text-decoration-thickness: 2px; }
+
+/* Focus: an ink ring with a mint halo on light ground, mint on dark. */
+body.agdemo :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+	outline: 3px solid var(--ag-ink);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 6px var(--ag-mint);
+	border-radius: 6px;
+}
+body.agdemo :is(.is-dark, .ag-footer) :is(a, button, summary, input, [tabindex]):focus-visible {
+	outline-color: var(--ag-mint);
+	box-shadow: none;
+}
+
+/* Buttons ----------------------------------------------------------------- */
+body.agdemo .wp-block-button__link,
+body.agdemo .wp-element-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.75rem 1.35rem;
+	border: 1.5px solid var(--ag-accent);
+	border-radius: var(--ag-r-sm);
+	background: var(--ag-accent);
+	color: #fff;
+	font-family: var(--ag-font);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-decoration: none;
+	transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+body.agdemo .wp-block-button__link:hover { background: var(--ag-accent-deep); border-color: var(--ag-accent-deep); color: #fff; }
+body.agdemo .is-style-outline > .wp-block-button__link {
+	background: transparent;
+	color: var(--ag-ink);
+	border-color: var(--ag-line-strong);
+}
+body.agdemo .is-style-outline > .wp-block-button__link:hover { background: var(--ag-fog); border-color: var(--ag-ink); color: var(--ag-ink); }
+body.agdemo .ag-btn-dark > .wp-block-button__link { background: var(--ag-deep); border-color: var(--ag-deep); }
+body.agdemo .ag-btn-dark > .wp-block-button__link:hover { background: var(--ag-deeper); border-color: var(--ag-deeper); }
+body.agdemo :is(.is-dark, .ag-footer) .ag-btn-primary > .wp-block-button__link {
+	background: var(--ag-mint);
+	border-color: var(--ag-mint);
+	color: var(--ag-deeper);
+}
+body.agdemo :is(.is-dark, .ag-footer) .ag-btn-primary > .wp-block-button__link:hover { background: var(--ag-mint-hover); border-color: var(--ag-mint-hover); }
+body.agdemo :is(.is-dark, .ag-footer) .ag-btn-ghost > .wp-block-button__link { background: transparent; color: #fff; border-color: rgb(238 247 249 / 0.42); }
+body.agdemo :is(.is-dark, .ag-footer) .ag-btn-ghost > .wp-block-button__link:hover { background: rgb(238 247 249 / 0.1); border-color: #fff; }
+
+body.agdemo .wp-block-buttons.ag-actions { gap: 0.75rem; margin-top: 2rem; }
+body.agdemo .wp-block-buttons.ag-actions--center { justify-content: center; }
+body.agdemo .wp-block-buttons.ag-actions--end { justify-content: flex-end; margin-top: 0; }
+
+/* Header: sticky, on frosted white. --------------------------------------- */
+body.agdemo .wp-site-blocks > header.wp-block-template-part {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 50;
+	margin: 0;
+}
+body.agdemo .ag-header {
+	margin: 0;
+	padding: 0.8rem var(--ag-gutter);
+	background: rgb(255 255 255 / 0.9);
+	-webkit-backdrop-filter: saturate(1.6) blur(14px);
+	backdrop-filter: saturate(1.6) blur(14px);
+	border-bottom: 1px solid var(--ag-line);
+}
+body.agdemo .ag-header__row { gap: 1.5rem; }
+body.agdemo .ag-brand { gap: 0.65rem; min-width: 0; }
+body.agdemo .ag-brand .wp-block-site-logo img { display: block; border-radius: 8px; }
+body.agdemo .ag-brand .wp-block-site-title {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+body.agdemo .ag-brand .wp-block-site-title a { color: var(--ag-ink); text-decoration: none; }
+body.agdemo .ag-menu { gap: 1.5rem; }
+body.agdemo .ag-menu .wp-block-navigation { gap: 1.5rem; font-size: 0.975rem; }
+body.agdemo .ag-menu .wp-block-navigation-item__content {
+	padding: 0.4rem 0;
+	color: var(--ag-muted);
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+body.agdemo .ag-menu .wp-block-navigation-item__content:hover,
+body.agdemo .ag-menu .current-menu-item > .wp-block-navigation-item__content { color: var(--ag-ink); }
+body.agdemo .ag-menu .current-menu-item > .wp-block-navigation-item__content { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+body.agdemo .ag-header-cta .wp-block-button__link { min-height: 2.5rem; padding: 0.45rem 1rem; font-size: 0.95rem; }
+@media (max-width: 1020px) {
+	body.agdemo .ag-menu .wp-block-navigation { gap: 1.1rem; }
+}
+@media (max-width: 599px) {
+	body.agdemo .ag-header-cta { display: none; }
+	body.agdemo .ag-menu { gap: 0.5rem; }
+}
+
+/* The phone menu: the site's deep blue, large type set left. */
+body.agdemo .ag-menu .ag-nav-get { display: none; }
+body.agdemo .ag-menu .wp-block-navigation__responsive-container.is-menu-open {
+	padding: 1.25rem var(--ag-gutter) 2rem;
+	background: var(--ag-deeper) !important;
+	color: #fff !important;
+}
+body.agdemo .ag-menu .is-menu-open .wp-block-navigation__responsive-container-close { top: 1.25rem; right: var(--ag-gutter); color: #fff; }
+body.agdemo .ag-menu .is-menu-open .wp-block-navigation__responsive-container-content { align-items: flex-start !important; padding-top: 3.5rem; }
+body.agdemo .ag-menu .is-menu-open .wp-block-navigation__container { align-items: flex-start !important; gap: 0 !important; width: 100%; }
+body.agdemo .ag-menu .is-menu-open .wp-block-navigation-item { width: 100%; align-items: flex-start !important; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+body.agdemo .ag-menu .is-menu-open .wp-block-navigation-item__content {
+	display: block;
+	width: 100%;
+	padding: 0.9rem 0 !important;
+	color: #fff !important;
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	text-align: left;
+	text-decoration: none !important;
+}
+body.agdemo .ag-menu .is-menu-open .ag-nav-get { display: block; margin-top: 1.75rem; border-bottom: 0; text-align: left; }
+body.agdemo .ag-menu .is-menu-open .ag-nav-get .wp-block-navigation-item__content {
+	display: inline-block;
+	width: auto;
+	padding: 0.75rem 1.4rem !important;
+	border-radius: var(--ag-r-sm);
+	background: var(--ag-mint);
+	color: var(--ag-deeper) !important;
+	font-size: 1.125rem;
+}
+
+/* Bands ------------------------------------------------------------------- */
+body.agdemo .wp-site-blocks > main,
+body.agdemo main > .wp-block-group.alignfull,
+body.agdemo .entry-content { margin-top: 0; }
+body.agdemo .wp-site-blocks > footer.wp-block-template-part { margin-top: 0; }
+body.agdemo .ag-band {
+	position: relative;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	padding: var(--ag-band-y) var(--ag-gutter);
+}
+body.agdemo .ag-band.is-tint { background: var(--ag-fog); }
+body.agdemo .ag-band.is-dark { background: var(--ag-deeper); color: var(--ag-on-dark); }
+body.agdemo .ag-band.is-dark :where(p, li) > a:not(.wp-element-button) { color: var(--ag-mint); }
+body.agdemo .ag-band > * + * { margin-top: var(--ag-head-gap); }
+
+/* Section heads ----------------------------------------------------------- */
+body.agdemo .ag-head > * { margin: 0; }
+body.agdemo .ag-head > * + * { margin-top: 1rem; }
+body.agdemo h2.ag-title {
+	max-width: 20ch;
+	font-size: clamp(2rem, 1.3rem + 2.5vw, 3.125rem);
+	line-height: 1.06;
+	letter-spacing: -0.035em;
+}
+body.agdemo h2.ag-title--small { font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.25rem); max-width: none; }
+body.agdemo .ag-intro {
+	max-width: 56ch;
+	color: var(--ag-muted);
+	font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+	line-height: 1.55;
+}
+body.agdemo .is-dark .ag-intro { color: var(--ag-muted-dark); }
+body.agdemo .ag-head--split {
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	gap: 1.25rem clamp(2rem, 6vw, 6rem);
+	align-items: end;
+}
+body.agdemo .ag-head--split > * + * { margin-top: 0; }
+body.agdemo .ag-head--split .ag-intro { justify-self: end; max-width: 44ch; }
+body.agdemo .ag-head--center { text-align: center; }
+body.agdemo .ag-head--center > * { margin-left: auto; margin-right: auto; }
+body.agdemo .ag-head-row { gap: 1.5rem 3rem; }
+body.agdemo .ag-head-row > .ag-head { flex: 1 1 28rem; }
+@media (max-width: 781px) {
+	body.agdemo .ag-head--split { grid-template-columns: 1fr; }
+	body.agdemo .ag-head--split .ag-intro { justify-self: start; }
+	body.agdemo .wp-block-buttons.ag-actions--end { justify-content: flex-start; }
+}
+
+/* Columns and grids ------------------------------------------------------- */
+body.agdemo .wp-block-columns.ag-split { gap: clamp(2.25rem, 5.5vw, 5.5rem); align-items: flex-start; margin-bottom: 0; }
+body.agdemo .wp-block-columns.ag-split--center { align-items: center; }
+body.agdemo .wp-block-column > * { margin-top: 0; }
+body.agdemo .wp-block-column > * + * { margin-top: 1.1rem; }
+@media (max-width: 781px) {
+	body.agdemo .ag-split--flip > .wp-block-column:first-child { order: 2; }
+}
+
+body.agdemo .ag-grid { display: grid; gap: clamp(1rem, 2.2vw, 1.75rem); }
+body.agdemo .ag-grid > * { margin: 0 !important; }
+body.agdemo .ag-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.agdemo .ag-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.agdemo .ag-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1080px) {
+	body.agdemo .ag-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+	body.agdemo .ag-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+	body.agdemo :is(.ag-grid--2, .ag-grid--3, .ag-grid--4) { grid-template-columns: 1fr; }
+}
+
+/* Cards ------------------------------------------------------------------- */
+body.agdemo .ag-card { position: relative; }
+body.agdemo .ag-card > * { margin: 0; }
+body.agdemo .ag-card__title { font-size: 1.1875rem; line-height: 1.3; }
+body.agdemo .ag-card__title a { color: var(--ag-ink); text-decoration: none; }
+body.agdemo .ag-card__text { margin-top: 0.5rem !important; color: var(--ag-muted); font-size: 0.975rem; line-height: 1.55; }
+/* The heading's link covers the card; the ring goes round the whole card. */
+body.agdemo .ag-card.has-link .ag-card__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--ag-r); }
+body.agdemo .ag-card.has-link .ag-card__title a:focus-visible { outline: 0; box-shadow: none; }
+body.agdemo .ag-card.has-link:has(a:focus-visible) { outline: 3px solid var(--ag-ink); outline-offset: 4px; box-shadow: 0 0 0 7px var(--ag-mint); }
+body.agdemo .ag-card.has-link:hover .ag-card__title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+
+body.agdemo .ag-card__icon {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 12px;
+	background: var(--ag-mint-soft);
+	color: var(--ag-accent);
+}
+body.agdemo .ag-card__icon .ag-icon { width: 1.45rem; height: 1.45rem; }
+body.agdemo .ag-card__icon + .ag-card__title { margin-top: 1.1rem; }
+
+body.agdemo .ag-grid--cards > .ag-card {
+	padding: clamp(1.35rem, 2.2vw, 1.75rem);
+	border: 1px solid var(--ag-line);
+	border-radius: var(--ag-r);
+	background: #fff;
+	box-shadow: var(--ag-shadow);
+	transition: border-color 0.18s ease, transform 0.25s var(--ag-ease);
+}
+body.agdemo .ag-grid--cards > .ag-card.has-link:hover { border-color: var(--ag-accent); transform: translateY(-2px); }
+/* The live links read as addresses: the arrow says "opens something real". */
+body.agdemo .ag-card--live .ag-card__title a::before { content: "↗"; float: right; margin-left: 0.5rem; color: var(--ag-accent); font-weight: 400; }
+
+body.agdemo .ag-card--feature { padding: clamp(1.35rem, 2.2vw, 1.75rem); border-radius: var(--ag-r); background: var(--ag-fog); }
+body.agdemo .ag-card--feature .ag-card__icon { background: #fff; }
+body.agdemo .ag-card--feature .ag-card__title { font-size: 1.0625rem; }
+body.agdemo .ag-card--feature .ag-card__text { font-size: 0.95rem; }
+
+body.agdemo .ag-card--honest {
+	padding: clamp(1.35rem, 2.2vw, 1.75rem);
+	border: 1px solid var(--ag-line-dark);
+	border-radius: var(--ag-r);
+	background: rgb(238 247 249 / 0.04);
+}
+body.agdemo .ag-card--honest .ag-card__icon { background: rgb(94 234 212 / 0.14); color: var(--ag-mint); }
+body.agdemo .ag-card--honest .ag-card__title { color: #fff; }
+body.agdemo .ag-card--honest .ag-card__text { color: var(--ag-muted-dark); }
+
+/* Hero -------------------------------------------------------------------- */
+body.agdemo .ag-band.ag-hero {
+	overflow: hidden;
+	padding-top: clamp(4rem, 8vw, 6.5rem);
+	padding-bottom: clamp(4rem, 8vw, 6.5rem);
+	background:
+		radial-gradient(900px 520px at 88% 0%, rgb(94 234 212 / 0.16), transparent 62%),
+		linear-gradient(125deg, #0d5f6c 0%, #0b3a52 48%, #072536 100%);
+	isolation: isolate;
+}
+/* Two faint rings, like the banner's. Decoration only. */
+body.agdemo .ag-hero::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 50%;
+	right: -12rem;
+	width: 46rem;
+	height: 46rem;
+	border: 1px solid rgb(165 243 228 / 0.12);
+	border-radius: 50%;
+	box-shadow: 0 0 0 7rem rgb(165 243 228 / 0.03), 0 0 0 7.06rem rgb(165 243 228 / 0.08);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+body.agdemo .ag-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	margin: 0;
+	padding: 0.35rem 0.85rem;
+	border: 1px solid rgb(94 234 212 / 0.35);
+	border-radius: 999px;
+	background: rgb(94 234 212 / 0.1);
+	color: var(--ag-mint);
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+body.agdemo .ag-eyebrow::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ag-mint); box-shadow: 0 0 0 4px rgb(94 234 212 / 0.2); }
+body.agdemo h1.ag-hero__title {
+	margin-top: 1.5rem !important;
+	color: #fff;
+	font-size: clamp(2.375rem, 1.4rem + 3.6vw, 4rem);
+	line-height: 1.03;
+	letter-spacing: -0.04em;
+}
+body.agdemo .ag-accent { color: var(--ag-mint); }
+body.agdemo .ag-lead { max-width: 36rem; color: #e3f1f4; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); line-height: 1.6; }
+body.agdemo .ag-note { color: var(--ag-muted-dark); font-size: 0.9rem; }
+body.agdemo .ag-hero .ag-actions { margin-top: 1.75rem !important; }
+body.agdemo .ag-hero__media .ag-shot img { box-shadow: 0 0 0 1px rgb(165 243 228 / 0.18), 0 40px 80px -30px rgb(0 0 0 / 0.6); }
+
+/* Screens ----------------------------------------------------------------- */
+body.agdemo .ag-shot { margin: 0; }
+body.agdemo .ag-shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--ag-r);
+	box-shadow: var(--ag-shadow-lg);
+}
+
+/* Feature rows ------------------------------------------------------------ */
+body.agdemo .ag-row + .ag-row { margin-top: clamp(4rem, 8vw, 6.5rem) !important; }
+body.agdemo .ag-kicker {
+	color: var(--ag-accent);
+	font-size: 0.875rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+body.agdemo h3.ag-row__title {
+	margin-top: 0.6rem !important;
+	font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.25rem);
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+}
+body.agdemo .ag-row__text p:not(.ag-kicker) { color: var(--ag-muted); }
+body.agdemo .ag-features { margin-top: clamp(4rem, 8vw, 6.5rem) !important; }
+
+/* Live bot list ----------------------------------------------------------- */
+body.agdemo .ag-botlog {
+	margin-top: clamp(1rem, 2.2vw, 1.75rem) !important;
+	padding: clamp(1.35rem, 3vw, 2.25rem);
+	border: 1px solid var(--ag-line);
+	border-radius: var(--ag-r);
+	background: #fff;
+	box-shadow: var(--ag-shadow);
+}
+body.agdemo .ag-botlog > * { margin: 0; }
+body.agdemo h3.ag-botlog__title { font-size: 1.25rem; }
+body.agdemo .ag-botlog__sum { margin-top: 0.35rem !important; color: var(--ag-muted); font-size: 0.95rem; }
+body.agdemo .ag-botlog__scroll { position: relative; margin-top: 1.25rem !important; overflow-x: auto; }
+body.agdemo .ag-botlog__table { width: 100%; min-width: 30rem; border-collapse: collapse; font-size: 0.975rem; }
+body.agdemo .ag-botlog__table :is(th, td) { padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--ag-line); text-align: left; vertical-align: top; }
+body.agdemo .ag-botlog__table thead th { border-bottom: 2px solid var(--ag-ink); font-size: 0.875rem; font-weight: 700; }
+body.agdemo .ag-botlog__table tbody th { font-family: var(--ag-mono); font-size: 0.9rem; font-weight: 600; }
+body.agdemo .ag-botlog__table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+body.agdemo .ag-botlog__table tr > :last-child { padding-right: 0; }
+body.agdemo .ag-botlog__empty { margin-top: 1rem !important; padding: 1rem 1.25rem; border-radius: var(--ag-r-sm); background: var(--ag-fog); color: var(--ag-muted); }
+body.agdemo .ag-botlog__note { margin-top: 1rem !important; color: var(--ag-muted); font-size: 0.875rem; }
+
+/* Guides: list ------------------------------------------------------------ */
+body.agdemo .ag-posts .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
+body.agdemo .ag-posts .wp-block-post { position: relative; margin: 0; }
+body.agdemo .ag-posts .wp-block-post > * { margin: 0; }
+body.agdemo .ag-post__image { overflow: hidden; margin: 0 !important; border-radius: var(--ag-r); background: var(--ag-fog); }
+body.agdemo .ag-post__image img { display: block; width: 100%; height: 100% !important; object-fit: cover; transition: transform 0.6s var(--ag-ease); }
+body.agdemo .ag-posts .wp-block-post:hover .ag-post__image img { transform: scale(1.03); }
+body.agdemo .ag-post__body { margin-top: 1.15rem !important; }
+body.agdemo .ag-post__body > * { margin: 0; }
+body.agdemo .ag-post__body > * + * { margin-top: 0.6rem; }
+body.agdemo .ag-post__title { font-size: 1.375rem; line-height: 1.22; letter-spacing: -0.02em; }
+body.agdemo .ag-post__title a { color: var(--ag-ink); text-decoration: none; }
+body.agdemo .ag-posts .ag-post__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--ag-r); }
+body.agdemo .ag-posts .ag-post__title a:focus-visible { outline: 0; box-shadow: none; }
+body.agdemo .ag-posts .wp-block-post:has(.ag-post__title a:focus-visible) { outline: 3px solid var(--ag-ink); outline-offset: 6px; border-radius: var(--ag-r); box-shadow: 0 0 0 9px var(--ag-mint); }
+body.agdemo .ag-posts .wp-block-post:hover .ag-post__title a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+body.agdemo .ag-post__excerpt p { margin: 0; color: var(--ag-muted); font-size: 1rem; line-height: 1.55; }
+body.agdemo .ag-post__excerpt .wp-block-post-excerpt__more-text { display: none; }
+body.agdemo .ag-post__kicker a,
+body.agdemo .ag-post__kicker {
+	display: inline-block;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	line-height: 1;
+	text-decoration: none;
+}
+body.agdemo .ag-post__kicker a { position: relative; z-index: 1; padding: 0.4rem 0.7rem; border-radius: 999px; background: var(--ag-mint-soft); color: var(--ag-accent-deep); }
+body.agdemo .ag-posts--grid .wp-block-post-template {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+@media (max-width: 700px) {
+	body.agdemo .ag-posts--grid .wp-block-post-template { grid-template-columns: 1fr !important; }
+}
+
+/* Questions: the plugin's own AI Q&A block, given this site's look. ------- */
+body.agdemo .ag-faq { margin-left: auto; margin-right: auto; }
+body.agdemo .ag-faq > .agentgarrison-qa {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--ag-line);
+	border-radius: 0;
+	background: none;
+}
+body.agdemo .ag-faq > .agentgarrison-qa:first-child { border-top: 1px solid var(--ag-line); }
+body.agdemo .ag-faq .agentgarrison-qa > summary {
+	position: relative;
+	padding: 1.25rem 2.5rem 1.25rem 0;
+	font-size: 1.125rem;
+	font-weight: 650;
+	line-height: 1.4;
+}
+body.agdemo .ag-faq .agentgarrison-qa > summary::before { display: none; }
+body.agdemo .ag-faq .agentgarrison-qa > summary::after {
+	content: "+";
+	position: absolute;
+	top: 50%;
+	right: 0.25rem;
+	color: var(--ag-accent);
+	font-size: 1.5rem;
+	font-weight: 400;
+	line-height: 1;
+	transform: translateY(-50%);
+}
+body.agdemo .ag-faq .agentgarrison-qa[open] > summary::after { content: "−"; }
+body.agdemo .ag-faq .agentgarrison-qa__answer { padding: 0 2.5rem 1.4rem 0; color: var(--ag-muted); }
+body.agdemo .ag-faq .agentgarrison-qa__answer > * { margin: 0; }
+
+/* Closing and page heads -------------------------------------------------- */
+body.agdemo .ag-band.ag-closing,
+body.agdemo .ag-band.ag-pagehead {
+	background:
+		radial-gradient(700px 380px at 50% 0%, rgb(94 234 212 / 0.14), transparent 65%),
+		linear-gradient(160deg, #0b3a52 0%, #072536 100%);
+}
+body.agdemo .ag-closing { text-align: center; }
+body.agdemo .ag-closing > * { margin-left: auto !important; margin-right: auto !important; }
+body.agdemo .ag-closing > * + * { margin-top: 1.1rem; }
+body.agdemo .ag-closing h2.ag-title { color: #fff; }
+body.agdemo .ag-closing .ag-actions { margin-top: 2rem !important; }
+body.agdemo .ag-pagehead > * + * { margin-top: 1.1rem; }
+body.agdemo h1.ag-pagehead__title {
+	margin-top: 1.35rem !important;
+	color: #fff;
+	font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem);
+	line-height: 1.05;
+	letter-spacing: -0.035em;
+}
+
+/* Guides: single ---------------------------------------------------------- */
+/* Each part of the guide sets its own side space, so the theme's page
+   padding is off here (full-width parts then need no negative margins). */
+body.agdemo main.ag-article { margin-top: 0; --wp--style--root--padding-left: 0px; --wp--style--root--padding-right: 0px; }
+body.agdemo main.ag-article > * { margin-top: 0; margin-bottom: 0; }
+body.agdemo .ag-article__head {
+	padding: clamp(3.25rem, 6.5vw, 5rem) var(--ag-gutter) clamp(8rem, 16vw, 13rem);
+	background: var(--ag-fog);
+	text-align: center;
+}
+body.agdemo .ag-article__head > * { margin-left: auto !important; margin-right: auto !important; }
+body.agdemo .ag-article__head > * + * { margin-top: 1.25rem; }
+body.agdemo h1.ag-article__title {
+	max-width: 22ch;
+	font-size: clamp(2.125rem, 1.35rem + 3vw, 3.5rem);
+	line-height: 1.06;
+	letter-spacing: -0.035em;
+}
+body.agdemo .ag-article__meta { justify-content: center; gap: 0.5rem 1.25rem; color: var(--ag-muted); font-size: 0.9375rem; }
+body.agdemo .ag-article__meta > * { margin: 0; }
+body.agdemo .ag-article__time { display: inline-flex; align-items: center; gap: 1.25rem; }
+body.agdemo .ag-article__time::before { content: ""; width: 1px; height: 1em; background: var(--ag-line-strong); }
+body.agdemo .ag-article__image {
+	position: relative;
+	z-index: 1;
+	overflow: hidden;
+	max-width: min(1000px, calc(100% - 2 * var(--ag-gutter))) !important;
+	margin-top: calc(-1 * clamp(5.5rem, 12vw, 10rem)) !important;
+	border-radius: var(--ag-r-lg);
+	box-shadow: var(--ag-shadow-lg);
+}
+body.agdemo .ag-article__image img { display: block; width: 100%; height: 100% !important; object-fit: cover; }
+body.agdemo .ag-article__body { margin-top: clamp(2.75rem, 5.5vw, 4rem) !important; font-size: 1.125rem; line-height: 1.75; }
+body.agdemo main.ag-article > .ag-article__body { max-width: none !important; padding-left: var(--ag-gutter) !important; padding-right: var(--ag-gutter) !important; }
+body.agdemo .ag-article__body > * { margin-top: 0; margin-bottom: 0; }
+body.agdemo .ag-article__body > * + * { margin-top: 1.3rem; }
+body.agdemo .ag-article__body > p:first-child { font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem); line-height: 1.6; }
+body.agdemo .ag-article__body > h2 { margin-top: 3rem; font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); line-height: 1.18; }
+body.agdemo .ag-article__body > h2 + * { margin-top: 0.85rem; }
+body.agdemo .ag-article__body :is(ul, ol) { padding-left: 1.3rem; }
+body.agdemo .ag-article__body li + li { margin-top: 0.5rem; }
+body.agdemo .ag-article__body li::marker { color: var(--ag-accent); }
+body.agdemo .ag-article__try {
+	max-width: min(760px, calc(100% - 2 * var(--ag-gutter))) !important;
+	margin: clamp(3.25rem, 6.5vw, 4.5rem) auto !important;
+	padding: clamp(1.6rem, 3.5vw, 2.25rem);
+	border: 1px solid var(--ag-line);
+	border-radius: var(--ag-r-lg);
+	background: var(--ag-mint-soft);
+}
+body.agdemo .ag-article__try > * { margin: 0; }
+body.agdemo .ag-article__try > * + * { margin-top: 0.85rem; }
+body.agdemo h2.ag-article__try-title { font-size: 1.5rem; }
+body.agdemo .ag-article__try .ag-actions { margin-top: 1.4rem; }
+body.agdemo .ag-article__try p { color: #2c4a55; }
+body.agdemo main.ag-article > .ag-more { max-width: none !important; }
+body.agdemo .ag-more > * { max-width: min(1240px, 100%) !important; margin-left: auto !important; margin-right: auto !important; }
+body.agdemo .ag-more > * + * { margin-top: clamp(1.75rem, 3vw, 2.5rem) !important; }
+
+/* Footer ------------------------------------------------------------------ */
+body.agdemo .ag-footer {
+	margin: 0;
+	padding: clamp(4rem, 8vw, 5.5rem) var(--ag-gutter) 2.5rem;
+	background: #051c2a;
+	color: var(--ag-muted-dark);
+	font-size: 0.95rem;
+}
+body.agdemo .ag-footer > * + * { margin-top: clamp(3rem, 6vw, 4rem); }
+body.agdemo .ag-footer-cols { gap: clamp(2rem, 4vw, 3.5rem); margin-bottom: 0; }
+body.agdemo .ag-footer-name { margin: 0; color: #fff; font-size: 1.25rem; line-height: 1.3; }
+body.agdemo .ag-footer-pitch { max-width: 34ch; margin: 0.75rem 0 0; line-height: 1.55; }
+body.agdemo .ag-footer-cta { margin-top: 1.5rem !important; }
+body.agdemo h2.ag-footer-heading { margin: 0 0 1rem; color: #fff; font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+body.agdemo ul.ag-footer-links { margin: 0; padding: 0; list-style: none; }
+body.agdemo ul.ag-footer-links li + li { margin-top: 0.6rem; }
+body.agdemo .ag-footer a { color: var(--ag-muted-dark); text-decoration: none; transition: color 0.15s ease; }
+body.agdemo .ag-footer a:hover { color: #fff; text-decoration: underline; }
+body.agdemo .ag-footer-maker { gap: 1.25rem 2.5rem; padding-top: 2rem; border-top: 1px solid var(--ag-line-dark); }
+body.agdemo .ag-footer-maker__text { flex: 1 1 22rem; }
+body.agdemo .ag-footer-maker__text > * + * { margin-top: 0.4rem; }
+body.agdemo .ag-footer-maker__name { margin: 0; color: #fff; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+body.agdemo .ag-footer .ag-footer-maker__name a { color: var(--ag-mint); text-decoration: underline; text-underline-offset: 0.18em; }
+body.agdemo .ag-footer .ag-footer-maker__name a:hover { color: #fff; }
+body.agdemo .ag-footer-maker__pitch { max-width: 52ch; margin-bottom: 0; line-height: 1.55; }
+body.agdemo .ag-footer-maker__links { gap: 0.75rem; margin: 0; }
+body.agdemo .ag-footer .ag-footer-maker__links a { text-decoration: none; }
+body.agdemo .ag-footer-note { margin: 2rem 0 0; font-size: 0.875rem; line-height: 1.55; }
+@media (max-width: 781px) {
+	body.agdemo .ag-footer-cols { flex-wrap: wrap !important; }
+	body.agdemo .ag-footer-cols > .ag-footer-about { flex-basis: 100% !important; }
+	body.agdemo .ag-footer-cols > .ag-footer-col { flex: 1 1 40% !important; }
+}
+
+/* Ipsum's pinned search bar is emptied on this site; its wrapper takes no room. */
+body.agdemo .ag-no-search { display: none; }
+body.agdemo .wp-site-blocks > .wp-block-template-part:has(> .ag-no-search) { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+	body.agdemo *,
+	body.agdemo *::before,
+	body.agdemo *::after { animation: none !important; transition: none !important; }
+	body.agdemo .ag-posts .wp-block-post:hover img { transform: none; }
+	body.agdemo .ag-grid--cards > .ag-card.has-link:hover { transform: none; }
+}
