@@ -13,7 +13,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once AGDEMO_DIR . 'inc/blocks.php';
 require_once AGDEMO_DIR . 'inc/pages.php';
 require_once AGDEMO_DIR . 'inc/articles.php';
-require_once AGDEMO_DIR . 'inc/chrome.php';
 
 /**
  * Stored IDs (pages, posts, pictures, menu).
@@ -40,24 +39,6 @@ function agdemo_remember( string $group, string $key, int $id ): void {
 }
 
 /**
- * Run a step and carry on whatever happens in it.
- *
- * @param callable $work Step.
- * @return mixed Its result, or null on failure.
- */
-function agdemo_try( callable $work ) {
-	try {
-		$result = $work();
-		return is_wp_error( $result ) ? null : $result;
-	} catch ( Throwable $e ) {
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( 'agdemo: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		}
-		return null;
-	}
-}
-
-/**
  * Build everything, or only the pages and the site's frame.
  *
  * @param bool $full Also set up the plugin and bring in the pictures.
@@ -77,18 +58,35 @@ function agdemo_build( bool $full ): string {
 		agdemo_make_images();
 	}
 
-	// Twice: the guides link to each other, so the second pass has every address.
-	agdemo_make_articles( agdemo_context() );
-	agdemo_make_articles( agdemo_context() );
+	// Pages first (the articles link to the blog), then the articles twice:
+	// they link to each other, so the second pass has every address.
 	agdemo_make_pages( agdemo_context() );
-	agdemo_make_chrome( agdemo_context() );
+	agdemo_make_articles( agdemo_context() );
+	agdemo_make_articles( agdemo_context() );
 
 	flush_rewrite_rules( false );
 	agdemo_refresh_llms();
 	wp_cache_flush();
+	delete_transient( 'agdemo_bots_v2' );
+
+	// Measure, then build the home page again so the Markdown copies of the
+	// pages are fresh, then measure what is now served.
+	$m = agdemo_refresh_measurements();
+	if ( class_exists( 'Rayetun_AG_Markdown_Agents' ) ) {
+		foreach ( array_merge( array_values( (array) ( agdemo_ids()['posts'] ?? array() ) ), array_values( (array) ( agdemo_ids()['pages'] ?? array() ) ) ) as $id ) {
+			delete_transient( 'rayetun_ag_md_' . (int) $id );
+		}
+	}
+	$m = agdemo_refresh_measurements();
 	update_option( 'agdemo_built', time(), false );
 
-	return $full ? 'The demo is built.' : 'Pages, header and footer rebuilt.';
+	$theme = get_stylesheet();
+	$notes = array( $full ? 'The demo is built.' : 'Pages and articles rebuilt.' );
+	$notes[] = empty( $m['md_bytes'] ) ? 'The site could not measure itself (loopback request failed), so the measured pieces of the home page are hidden.' : sprintf( 'Measured: %1$s of HTML, %2$s of Markdown.', size_format( (int) ( $m['html_bytes'] ?? 0 ), 1 ), size_format( (int) $m['md_bytes'], 1 ) );
+	if ( 'agentgarrison-demo-theme' !== $theme ) {
+		$notes[] = 'Activate the AgentGarrison Demo theme: the pages are designed for it.';
+	}
+	return implode( ' ', $notes );
 }
 
 /**
@@ -224,29 +222,31 @@ function agdemo_make_images(): void {
 		agdemo_remember( 'images', 'icon', $icon );
 	}
 
-	foreach ( agdemo_screens() as $n => $alt ) {
-		$id = agdemo_sideload( 'shot-' . $n, 'https://raw.githubusercontent.com/rayetun/agentgarrison/main/.wordpress-org/screenshot-' . $n . '.png', $alt );
+	foreach ( agdemo_screens() as $key => $screen ) {
+		$id = agdemo_sideload( $key, 'https://raw.githubusercontent.com/rayetun/agentgarrison/main/.wordpress-org/screenshot-' . $screen[0] . '.png', $screen[1] );
 		if ( $id ) {
-			agdemo_remember( 'images', 'shot-' . $n, $id );
+			agdemo_remember( 'images', $key, $id );
 		}
 	}
 }
 
 /**
- * Which listing screenshots the site uses, with their alt text.
+ * Which listing screenshots the site uses: a key by name (the readme's
+ * numbers move when a screenshot is added), the file number, and alt text.
  *
- * @return array<int, string>
+ * @return array<string, array{0:int, 1:string}>
  */
 function agdemo_screens(): array {
 	return array(
-		1 => 'The AgentGarrison dashboard: AI Visibility Score, AI bot visits, AI referrals and citation results on one screen',
-		3 => 'Citation Monitor: each question, which AI assistants mention the site, and the other sites they name instead',
-		4 => 'Bot Control: AI bots grouped by what they do, each allowed or blocked, with when each was last seen',
-		5 => 'AI Bot Analytics: visits per day by bot, the share of each bot, and the pages they fetch most',
-		6 => 'AI Referrals: visitors who arrived from ChatGPT, Perplexity, Gemini, Claude and Copilot, and the pages they landed on',
-		7 => 'Agent Control: which site actions AI agents may run, and a log of each one',
-		8 => 'The llms.txt screen, showing the file AgentGarrison writes for the site',
-		9 => 'Content Scorer: an AI readability score for each post, with what to fix',
+		'scr-dashboard' => array( 1, 'The AgentGarrison dashboard: AI Visibility Score, AI bot visits, AI referrals and citation results on one screen' ),
+		'scr-citations' => array( 3, 'Citation Monitor: each question, which AI assistants mention the site, and the other sites they name instead' ),
+		'scr-markdown'  => array( 4, 'Markdown for Agents: the settings, and the Markdown copy of a post as an AI agent receives it, with its size in tokens' ),
+		'scr-bots'      => array( 5, 'Bot Control: AI bots grouped by what they do, each allowed or blocked, with when each was last seen' ),
+		'scr-analytics' => array( 6, 'AI Bot Analytics: visits per day by bot, the share of each bot, and the pages they fetch most' ),
+		'scr-referrals' => array( 7, 'AI Referrals: visitors who arrived from ChatGPT, Perplexity, Gemini, Claude and Copilot, and the pages they landed on' ),
+		'scr-agents'    => array( 8, 'Agent Control: which site actions AI agents may run, and a log of each one' ),
+		'scr-llms'      => array( 9, 'The llms.txt screen, showing the file AgentGarrison writes for the site' ),
+		'scr-scorer'    => array( 10, 'Content Scorer: an AI readability score for each post, with what to fix' ),
 	);
 }
 
@@ -262,12 +262,11 @@ function agdemo_context(): array {
 	foreach ( (array) ( $ids['pages'] ?? array() ) as $key => $page_id ) {
 		$urls[ $key ] = set_url_scheme( (string) get_permalink( (int) $page_id ), 'https' );
 	}
-	$urls += array( 'guides' => $home . 'guides/' );
+	$urls += array( 'blog' => $home . 'blog/' );
 	$posts = array();
 	foreach ( (array) ( $ids['posts'] ?? array() ) as $key => $post_id ) {
 		$posts[ $key ] = set_url_scheme( (string) get_permalink( (int) $post_id ), 'https' );
 	}
-	$first_post = $posts ? reset( $posts ) : $home;
 	return array(
 		'ids'     => $ids,
 		'urls'    => $urls,
@@ -276,7 +275,6 @@ function agdemo_context(): array {
 		'images'  => (array) ( $ids['images'] ?? array() ),
 		'llms'    => $home . 'llms.txt',
 		'robots'  => $home . 'robots.txt',
-		'md'      => add_query_arg( 'rayetun_ag_md', '1', $first_post ),
 		'wporg'   => 'https://wordpress.org/plugins/agentgarrison/',
 		'preview' => 'https://playground.wordpress.net/?blueprint-url=https://wordpress.org/plugins/wp-json/plugins/v1/plugin/agentgarrison/blueprint.json',
 		'support' => 'https://wordpress.org/support/plugin/agentgarrison/',

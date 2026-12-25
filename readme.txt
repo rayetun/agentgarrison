@@ -23,6 +23,8 @@ It runs on your own site. There is no account to create, and nothing is sent any
 
 **Decide what AI may do on your site.** Bot Control sets which AI crawlers can read your content, so you can block AI training bots while still letting AI search bots in. Agent Control decides which site actions AI agents may run, and logs every one.
 
+**Give AI agents a clean copy of every page.** Markdown for Agents answers agents that ask for Markdown with the page as clean Markdown, on the same address and often a small fraction of the size. Free, on your own server, on any host.
+
 = Four things it does =
 
 * **Visibility**: Citation Monitor, LLM Referral Tracker and AI Bot Analytics show where AI already finds you.
@@ -36,15 +38,28 @@ Everything is modular: turn on only what you use. Analytics, logs and scores sta
 
 = 🤖 AI Bot Control =
 
-Take back control of who can crawl your site. AgentGarrison ships with a built-in database of **30 known AI bots** across five categories — AI Trainers, AI Assistants, AI Search Engines, General Scrapers, and SEO Crawlers.
+A built-in list of **30 known AI bots** in five categories: AI Trainers, AI Assistants, AI Search Engines, General Scrapers and SEO Crawlers.
 
 * **Category-level rules** — allow or block entire categories with one click (e.g. block all AI training bots while keeping AI search bots)
 * **Per-bot overrides** — fine-tune individual bots like GPTBot, ClaudeBot, or Bytespider independently of their category
-* **Plain-English category notes** — each category explains what blocking it means so you can make informed decisions
+* **Plain-English notes** on what blocking each category means
 * **robots.txt enforcement** — rules are injected into your live `/robots.txt` automatically via WordPress's native filter
 * **X-Robots-Tag header injection** — optional HTTP header block for bots that ignore robots.txt (`noai, noimageai`)
-* **Import wizard** — reads your existing `robots.txt` on first setup and maps it to the known bot list so no previous configuration is lost
+* **Import** — reads your existing `robots.txt` on first setup and maps it to the bot list
 * **Per-bot "Last Seen" timestamps** — see when each bot last visited your site. Google-Extended and Applebot-Extended are robots.txt rules that Google and Apple read; they never visit, so they are labelled "robots.txt rule only"
+
+---
+
+= 📝 Markdown for Agents =
+
+Serve clean, token-efficient Markdown to AI agents on your normal URLs, from your own site, free, on any host. Off by default; turn it on in Settings, Modules.
+
+* **HTTP content negotiation**: a request with `Accept: text/markdown` gets Markdown instead of HTML on the same URL. Roughly 5 to 6 times fewer tokens.
+* **Discovery**: adds a `<link rel="alternate" type="text/markdown">` tag and `Link` header, plus a bookmarkable `?rayetun_ag_md=1` URL, so agents can find the Markdown version.
+* **YAML frontmatter**: optional title, URL, date, author, image, categories, and tags.
+* **`X-Markdown-Tokens` header**: lets agents budget context before reading.
+* **Dependency-free conversion**: keeps headings, lists, links, images, quotes and code.
+* **Respects your exclusions**: honours the same per-post "exclude from llms.txt" flag, and sends `Vary: Accept` so caches stay correct.
 
 ---
 
@@ -73,19 +88,6 @@ Let AI agents *query* your published content over the Model Context Protocol, us
 * **Custom additions** — append your own links or sections, or write the whole file yourself
 * **Validator & insights** — checks your file against the spec and shows file size, estimated tokens, and the included/excluded page breakdown
 * **Static file option (opt-in)** — for hosts that 404 the virtual file (e.g. WP Engine), optionally write a real llms.txt to your web root; off by default
-
----
-
-= 📝 Markdown for Agents =
-
-Serve clean, token-efficient Markdown to AI agents on your normal URLs. Runs entirely on your own site, free, on any host. Off by default; enable it in Settings, Modules.
-
-* **HTTP content negotiation**: a request with `Accept: text/markdown` gets Markdown instead of HTML on the same URL. Roughly 5 to 6 times fewer tokens.
-* **Discovery**: adds a `<link rel="alternate" type="text/markdown">` tag and `Link` header, plus a bookmarkable `?rayetun_ag_md=1` URL, so agents can find the Markdown version.
-* **YAML frontmatter**: optional title, URL, date, author, image, categories, and tags.
-* **`X-Markdown-Tokens` header**: lets agents budget context before reading.
-* **Dependency-free conversion**: keeps headings, lists, links, images, quotes and code.
-* **Respects your exclusions**: honours the same per-post "exclude from llms.txt" flag, and sends `Vary: Accept` so caches stay correct.
 
 ---
 
@@ -182,6 +184,9 @@ Yoast SEO, Rank Math, All in One SEO, WooCommerce (products in llms.txt and Prod
 = Can I try it before installing? =
 Yes. The [live demo site](https://agentgarrison.rayetun.com/) runs AgentGarrison in public. The [Live Preview sandbox](https://playground.wordpress.net/?blueprint-url=https://wordpress.org/plugins/wp-json/plugins/v1/plugin/agentgarrison/blueprint.json) boots a disposable WordPress in your browser with the plugin active and sample data seeded, so you can open every screen. Close the tab and it is gone.
 
+= Do I need a CDN or another service for Markdown for Agents? =
+No. WordPress makes the Markdown copy on your own server, on any host. Turn on Markdown for Agents under Settings, Modules. If your host caches pages, check that the cache respects the `Vary: Accept` header the plugin sends.
+
 = Does AgentGarrison require an external account or API key? =
 No. There is no AgentGarrison account, and every feature works on your own WordPress install. The only thing that needs an AI provider is a live Citation Monitor check (see below).
 
@@ -240,14 +245,15 @@ Not to try it: Demo Mode shows sample results from your own posts. For real answ
 1. Dashboard: your AI Visibility Score, live bot activity and what works on your site.
 2. Setup wizard: choose which AI bots may read your site, then add the questions you want AI answers to mention you for.
 3. Citation Monitor: track questions people ask AI assistants. Sample results are clearly marked until you connect an AI provider.
-4. Bot Control: allow or block each AI bot by category or one by one. robots.txt rules are written for you.
-5. Bot Analytics: AI crawler visits over time and by bot, logged on your own server.
-6. AI Referrals: people who click through to your site from ChatGPT, Perplexity, Gemini, Claude and Copilot.
-7. Agent Control: choose which WordPress Abilities AI agents may use over MCP, with an activity log (WordPress 7.1+).
-8. llms.txt Generator: settings, live preview, copy and download.
-9. Content Scorer: every post scored for AI readability, lowest first.
-10. MCP for Agents: read-only tools that let AI agents query your published content.
-11. Settings: every module is free. Turn off what you don't need.
+4. Markdown for Agents: AI agents that ask for Markdown get a clean copy of each page on the same address, with its size in tokens.
+5. Bot Control: allow or block each AI bot by category or one by one. robots.txt rules are written for you.
+6. Bot Analytics: AI crawler visits over time and by bot, logged on your own server.
+7. AI Referrals: people who click through to your site from ChatGPT, Perplexity, Gemini, Claude and Copilot.
+8. Agent Control: choose which WordPress Abilities AI agents may use over MCP, with an activity log (WordPress 7.1+).
+9. llms.txt Generator: settings, live preview, copy and download.
+10. Content Scorer: every post scored for AI readability, lowest first.
+11. MCP for Agents: read-only tools that let AI agents query your published content.
+12. Settings: every module is free. Turn off what you don't need.
 
 == Changelog ==
 
