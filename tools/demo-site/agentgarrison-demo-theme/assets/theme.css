@@ -287,6 +287,10 @@ body.admin-bar .ag-header { top: 32px; }
 .ag-pagehead { background: var(--ag-ink); color: var(--ag-paper); padding-top: clamp(56px, 8vw, 104px); padding-bottom: clamp(48px, 6vw, 80px); position: relative; overflow: hidden; margin-block: 0 !important; }
 .ag-pagehead::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(640px 360px at 90% 0%, rgba(94, 234, 212, 0.12), transparent 62%); }
 .ag-pagehead > * { position: relative; }
+/* One left edge for label, title and intro: the column's, not each child centred on its own width. */
+.ag-pagehead { --ag-ph: 1240px; }
+.ag-pagehead--article { --ag-ph: 900px; }
+.ag-pagehead > :not(.alignfull):not(.alignwide) { margin-left: max(0px, calc((100% - var(--ag-ph)) / 2)) !important; margin-right: 0 !important; }
 .ag-pagehead__title { font-size: clamp(2.375rem, 5vw, 4.25rem); font-weight: 760; letter-spacing: -0.035em; line-height: 1.03; margin: 0 0 1.25rem; max-width: 20ch; }
 .ag-pagehead__dek, .ag-pagehead__dek p { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); color: rgba(243, 240, 232, 0.76); max-width: 62ch; margin: 0; }
 .ag-pagehead a:not(.ag-readas):not(.ag-btn) { color: var(--ag-mint); }
