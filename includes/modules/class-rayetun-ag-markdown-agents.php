@@ -109,7 +109,7 @@ class Rayetun_AG_Markdown_Agents {
 		status_header( 200 );
 		nocache_headers();
 		header( 'Content-Type: text/markdown; charset=utf-8' );
-		header( 'Vary: Accept', false );
+		$this->send_vary_accept();
 		header( 'X-Robots-Tag: noindex' );
 		if ( ! empty( $this->settings['token_header'] ) ) {
 			header( 'X-Markdown-Tokens: ' . (int) ceil( strlen( $markdown ) / 4 ) );
@@ -127,10 +127,27 @@ class Rayetun_AG_Markdown_Agents {
 			return;
 		}
 		// Tell caches the response varies by Accept so agents/humans don't get crossed.
-		header( 'Vary: Accept', false );
+		$this->send_vary_accept();
 		if ( ! empty( $this->settings['discovery'] ) ) {
 			header( 'Link: <' . esc_url_raw( $this->discovery_url( $post ) ) . '>; rel="alternate"; type="text/markdown"', false );
 		}
+	}
+
+	/**
+	 * Send "Vary: Accept" once. send_headers adds it to every eligible page, and
+	 * the Markdown response runs later on the same request, so without this check
+	 * agents saw the header twice.
+	 */
+	private function send_vary_accept() {
+		if ( headers_sent() ) {
+			return;
+		}
+		foreach ( headers_list() as $line ) {
+			if ( 0 === stripos( $line, 'vary:' ) && preg_match( '/(^|[\s,:])accept(\s*,|\s*$)/i', $line ) ) {
+				return;
+			}
+		}
+		header( 'Vary: Accept', false );
 	}
 
 	public function print_discovery_link() {
