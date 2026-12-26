@@ -121,6 +121,7 @@ class Rayetun_AG_Onboarding {
 		$rayetun_ag_cm_url    = add_query_arg( array( 'page' => 'agentgarrison', 'tab' => 'citation-monitor' ), admin_url( 'admin.php' ) );
 		$rayetun_ag_an_url    = add_query_arg( array( 'page' => 'agentgarrison', 'tab' => 'analytics' ), admin_url( 'admin.php' ) );
 		$rayetun_ag_bc_url    = add_query_arg( array( 'page' => 'agentgarrison', 'tab' => 'bot-control' ), admin_url( 'admin.php' ) );
+		$rayetun_ag_md_on     = Rayetun_AG_Modules::is_enabled( 'markdown_agents' );
 		?>
 		<div class="ag-wizard-overlay" id="ag-wizard" role="dialog" aria-modal="true" aria-labelledby="ag-wizard-title-1">
 			<div class="ag-wizard-modal">
@@ -225,6 +226,19 @@ class Rayetun_AG_Onboarding {
 							<li><span aria-hidden="true">🛡️</span> <a href="<?php echo esc_url( $rayetun_ag_bc_url ); ?>"><?php esc_html_e( 'Bot Control', 'agentgarrison' ); ?></a> — <?php esc_html_e( 'fine-tune any of the 30 AI bots one by one.', 'agentgarrison' ); ?></li>
 							<li><span aria-hidden="true">📄</span> <?php esc_html_e( 'Your /llms.txt is ready too. It is optional: no major AI provider has confirmed using it yet, and it costs nothing to have.', 'agentgarrison' ); ?></li>
 						</ul>
+
+						<?php if ( ! $rayetun_ag_md_on ) : ?>
+						<div class="ag-wizard-option">
+							<label class="ag-wizard-option__label">
+								<input type="checkbox" class="js-wizard-markdown" value="1">
+								<span>
+									<strong><?php esc_html_e( 'Give AI agents a clean copy of each page', 'agentgarrison' ); ?></strong>
+									<?php esc_html_e( 'Markdown for Agents answers agents that ask for Markdown with the page as clean Markdown, on the same address. Visitors still see your normal pages.', 'agentgarrison' ); ?>
+								</span>
+							</label>
+							<p class="agentgarrison-hint"><?php esc_html_e( 'If your site uses a page cache or a CDN, check afterwards that it respects the Vary: Accept header, so people never get the Markdown copy. The module\'s screen has a test for this.', 'agentgarrison' ); ?></p>
+						</div>
+						<?php endif; ?>
 					</div>
 
 				</div><!-- .ag-wizard-body -->
@@ -277,6 +291,11 @@ class Rayetun_AG_Onboarding {
 				break;
 
 			case 3:
+				// Opt-in only: a cache that ignores Vary: Accept could serve the
+				// Markdown copy to people, so it is never turned on by default.
+				if ( ! empty( $_POST['markdown'] ) && '1' === sanitize_key( wp_unslash( $_POST['markdown'] ) ) ) {
+					Rayetun_AG_Modules::set( 'markdown_agents', true );
+				}
 				update_option( 'rayetun_ag_onboarding_complete', true );
 				break;
 		}

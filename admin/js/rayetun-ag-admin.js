@@ -1214,7 +1214,11 @@
 
 	$( document ).on( 'click', '.js-wizard-finish', function () {
 		var target = $( this ).data( 'target' ) || 'admin.php?page=agentgarrison';
-		bwPost( 'rayetun_ag_onboarding_step', { step: BW_WIZARD_LAST }, function () {
+		var payload = { step: BW_WIZARD_LAST };
+		if ( $( '.js-wizard-markdown' ).is( ':checked' ) ) {
+			payload.markdown = '1';
+		}
+		bwPost( 'rayetun_ag_onboarding_step', payload, function () {
 			window.location.href = target;
 		}, bwWizardClose );
 	} );
