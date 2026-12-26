@@ -151,7 +151,7 @@ class Rayetun_AG_Citation_Monitor {
 			$excerpt   = html_entity_decode( wp_strip_all_tags( get_the_excerpt( $post ) ), ENT_QUOTES, 'UTF-8' );
 			$snippet   = $excerpt
 				? '"' . wp_trim_words( $excerpt, 20, '…' ) . '"'
-				: '"' . wp_trim_words( wp_strip_all_tags( $post->post_content ), 20, '…' ) . '"';
+				: '"' . wp_trim_words( Rayetun_AG_Content_Access::plain_text( $post->post_content ), 20, '…' ) . '"';
 			$confidence = $confidence_pool[ array_rand( $confidence_pool ) ];
 
 			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery

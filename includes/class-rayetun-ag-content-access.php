@@ -77,4 +77,29 @@ class Rayetun_AG_Content_Access {
 	public static function plain_title( $post ) {
 		return html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' );
 	}
+
+	/**
+	 * Post content as plain text, with words kept apart.
+	 *
+	 * wp_strip_all_tags() removes the tags between blocks without leaving a
+	 * space, so "<h2>Guides</h2><p>AI visibility" became "GuidesAI visibility"
+	 * in llms.txt descriptions (and threw off word counts). Block-level tags
+	 * become line breaks first; shortcodes are removed.
+	 *
+	 * @param string $html       Raw post content or rendered HTML.
+	 * @param bool   $keep_lines Keep paragraph breaks (llms-full.txt); otherwise one line.
+	 * @return string
+	 */
+	public static function plain_text( $html, $keep_lines = false ) {
+		$html = strip_shortcodes( (string) $html );
+		$html = preg_replace( '#<(?:br|hr)\b[^>]*>|</?(?:p|div|h[1-6]|li|ul|ol|dl|dt|dd|tr|td|th|table|thead|tbody|blockquote|figure|figcaption|pre|section|article|aside|header|footer|nav|details|summary)\b[^>]*>#i', "\n", $html );
+		// No /u flag below: invalid UTF-8 in old content must not turn the text into null.
+		$text = str_replace( "\xC2\xA0", ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) );
+		if ( ! $keep_lines ) {
+			return trim( preg_replace( '/\s+/', ' ', $text ) );
+		}
+		$text = preg_replace( '/[ \t]+/', ' ', $text );
+		$text = preg_replace( '/ *\n */', "\n", $text );
+		return trim( preg_replace( "/\n{3,}/", "\n\n", $text ) );
+	}
 }

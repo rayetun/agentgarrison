@@ -48,7 +48,7 @@ class Rayetun_AG_Content_Scorer {
 			return array( 'score' => 0, 'dimensions' => array(), 'suggestions' => array() );
 		}
 
-		$content   = wp_strip_all_tags( $post->post_content );
+		$content   = Rayetun_AG_Content_Access::plain_text( $post->post_content );
 		$raw_html  = $post->post_content;
 		$title     = $post->post_title;
 
@@ -418,7 +418,7 @@ class Rayetun_AG_Content_Scorer {
 			}
 		}
 
-		$content = wp_trim_words( wp_strip_all_tags( $post->post_content ), 600, '' );
+		$content = wp_trim_words( Rayetun_AG_Content_Access::plain_text( $post->post_content ), 600, '' );
 		$prompt  = sprintf(
 			"You are optimizing a web article so AI assistants (ChatGPT, Claude, Perplexity) can understand and cite it. Give exactly 3 specific, actionable edits — reference the article's actual content. Focus on the weakest areas: %s. Return each suggestion on its own line starting with '- ', no preamble.\n\nTitle: %s\n\nContent:\n%s",
 			$weak ? implode( ', ', $weak ) : __( 'overall clarity and structure', 'agentgarrison' ),
