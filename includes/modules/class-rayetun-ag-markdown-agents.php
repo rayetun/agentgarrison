@@ -43,6 +43,7 @@ class Rayetun_AG_Markdown_Agents {
 
 		add_action( 'wp_ajax_rayetun_ag_save_markdown_settings', array( $this, 'handle_save_settings' ) );
 		add_action( 'wp_ajax_rayetun_ag_preview_markdown', array( $this, 'handle_preview' ) );
+		add_action( 'wp_ajax_rayetun_ag_test_markdown', array( $this, 'handle_test' ) );
 	}
 
 	private function load_settings() {
@@ -411,5 +412,125 @@ class Rayetun_AG_Markdown_Agents {
 			'tokens'  => (int) ceil( strlen( $markdown ) / 4 ),
 			'preview' => $markdown, // Raw text; the admin JS inserts it with .text().
 		) );
+	}
+
+	/**
+	 * "Test my site": request one published page from this server the way a
+	 * browser and an agent would, and report sizes, headers and plain checks.
+	 *
+	 * Order matters: page, Markdown, page again. A cache that ignores
+	 * Vary: Accept either hands the agent the cached HTML (step 2) or hands
+	 * people the cached Markdown (step 3), and both show up as a failed check.
+	 * The requests go only to this site's own address (a loopback request).
+	 */
+	public function handle_test() {
+		check_ajax_referer( 'rayetun_ag_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Forbidden', 'agentgarrison' ) ), 403 );
+		}
+		if ( ! Rayetun_AG_Modules::is_enabled( 'markdown_agents' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Turn on Markdown for Agents under Settings, Modules first.', 'agentgarrison' ) ) );
+		}
+
+		$types = ! empty( $this->settings['post_types'] ) ? (array) $this->settings['post_types'] : array( 'post', 'page' );
+		$post  = null;
+		foreach ( get_posts( array( 'numberposts' => 10, 'post_status' => 'publish', 'post_type' => $types ) ) as $candidate ) {
+			if ( Rayetun_AG_Content_Access::is_exposable( $candidate ) ) {
+				$post = $candidate;
+				break;
+			}
+		}
+		if ( ! $post ) {
+			wp_send_json_error( array( 'message' => __( 'Publish a post or page first, then test again.', 'agentgarrison' ) ) );
+		}
+
+		$url  = get_permalink( $post );
+		$html = $this->fetch_for_test( $url, 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' );
+		$md   = $this->fetch_for_test( $url, 'text/markdown' );
+		$back = $this->fetch_for_test( $url, 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' );
+
+		if ( is_wp_error( $html ) || is_wp_error( $md ) ) {
+			$error = is_wp_error( $html ) ? $html : $md;
+			wp_send_json_error(
+				array(
+					/* translators: %s: the error from the HTTP request. */
+					'message' => sprintf( __( 'Your server could not request its own pages (%s). Some hosts block this. Use the command-line test below instead.', 'agentgarrison' ), $error->get_error_message() ),
+				)
+			);
+		}
+
+		$is_md   = static fn( $r ) => ! is_wp_error( $r ) && false !== stripos( $r['type'], 'text/markdown' );
+		$is_html = static fn( $r ) => ! is_wp_error( $r ) && false !== stripos( $r['type'], 'text/html' );
+		$varies  = static fn( $r ) => ! is_wp_error( $r ) && (bool) preg_match( '/(^|[\s,])accept(\s*,|\s*$)/i', $r['vary'] );
+
+		$checks = array(
+			array(
+				'ok'    => 200 === $md['code'] && $is_md( $md ),
+				'label' => __( 'An agent that asks for Markdown gets Markdown', 'agentgarrison' ),
+			),
+			array(
+				'ok'    => $is_html( $html ) && $is_html( $back ),
+				'label' => __( 'People still get the normal page, also after an agent asked', 'agentgarrison' ),
+			),
+			array(
+				'ok'    => $varies( $html ) && $varies( $md ),
+				'label' => __( 'Both responses carry Vary: Accept, so caches keep them apart', 'agentgarrison' ),
+			),
+		);
+
+		$tokens = '' !== $md['tokens'] ? (int) $md['tokens'] : (int) ceil( $md['bytes'] / 4 );
+		$size   = static fn( $bytes ) => size_format( $bytes, $bytes < 1024 ? 0 : 1 );
+		$ratio  = $md['bytes'] > 0 && $is_md( $md ) ? $html['bytes'] / $md['bytes'] : 0;
+		wp_send_json_success(
+			array(
+				'title'   => Rayetun_AG_Content_Access::plain_title( $post ),
+				'url'     => $url,
+				'html'    => $size( $html['bytes'] ),
+				'md'      => $size( $md['bytes'] ),
+				'ratio'   => $ratio <= 0 ? '' : ( $ratio >= 10 ? number_format_i18n( $ratio ) : number_format_i18n( $ratio, 1 ) ),
+				'tokens'  => $tokens,
+				'checks'  => $checks,
+				'headers' => array(
+					'status'            => (string) $md['code'],
+					'content-type'      => $md['type'],
+					'vary'              => $md['vary'],
+					'x-markdown-tokens' => $md['tokens'],
+					'link'              => $html['link'],
+				),
+			)
+		);
+	}
+
+	/**
+	 * One test request to this site's own page.
+	 *
+	 * @param string $url    Page address on this site.
+	 * @param string $accept Accept header.
+	 * @return array{code:int,type:string,vary:string,tokens:string,link:string,bytes:int}|WP_Error
+	 */
+	private function fetch_for_test( $url, $accept ) {
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout'     => 10,
+				'redirection' => 3,
+				'headers'     => array( 'Accept' => $accept ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		$header = static function ( $name ) use ( $response ) {
+			$value = wp_remote_retrieve_header( $response, $name );
+			return is_array( $value ) ? implode( ', ', array_unique( array_map( 'trim', $value ) ) ) : (string) $value;
+		};
+		return array(
+			'code'   => (int) wp_remote_retrieve_response_code( $response ),
+			'type'   => $header( 'content-type' ),
+			'vary'   => $header( 'vary' ),
+			'tokens' => $header( 'x-markdown-tokens' ),
+			'link'   => $header( 'link' ),
+			'bytes'  => strlen( (string) wp_remote_retrieve_body( $response ) ),
+		);
 	}
 }

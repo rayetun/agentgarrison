@@ -90,6 +90,30 @@ if ( ! empty( $rayetun_ag_md_recent ) ) {
 				</div>
 			</div>
 
+			<div class="agentgarrison-card js-md-test"
+				data-pass="<?php esc_attr_e( 'Pass', 'agentgarrison' ); ?>"
+				data-fail="<?php esc_attr_e( 'Check this', 'agentgarrison' ); ?>"
+				<?php /* translators: 1: HTML size, 2: Markdown size, 3: token count, 4: how many times smaller. */ ?>
+				data-sizes="<?php esc_attr_e( '%1$s of HTML became %2$s of Markdown, about %3$s tokens: %4$s times smaller.', 'agentgarrison' ); ?>"
+				data-running="<?php esc_attr_e( 'Testing…', 'agentgarrison' ); ?>">
+				<h2 class="agentgarrison-card__title"><?php esc_html_e( 'Test my site', 'agentgarrison' ); ?></h2>
+				<p class="agentgarrison-card__desc"><?php esc_html_e( 'Your server asks for one published page three times: as a browser, as an AI agent that wants Markdown, then as a browser again. It shows the size an agent saves and whether a page cache mixes the two up.', 'agentgarrison' ); ?></p>
+				<div class="agentgarrison-field-actions">
+					<button type="button" class="agentgarrison-btn agentgarrison-btn--primary js-test-markdown"><?php esc_html_e( 'Test my site', 'agentgarrison' ); ?></button>
+					<span class="agentgarrison-save-status js-md-test-status"></span>
+				</div>
+				<div class="ag-md-test js-md-test-result" hidden>
+					<p class="ag-md-test__page"><a class="js-md-test-link" href="#" target="_blank" rel="noopener"></a></p>
+					<p class="ag-md-test__sizes js-md-test-sizes"></p>
+					<ul class="ag-md-test__checks js-md-test-checks"></ul>
+					<details class="ag-md-test__headers">
+						<summary><?php esc_html_e( 'Headers the agent received', 'agentgarrison' ); ?></summary>
+						<pre class="agentgarrison-preview-pane js-md-test-headers"></pre>
+					</details>
+					<p class="agentgarrison-hint js-md-test-cachehint" hidden><?php esc_html_e( 'A check failed. If you use a page cache or a CDN, set it to respect Vary: Accept, or exclude requests that send Accept: text/markdown from the cache, then test again.', 'agentgarrison' ); ?></p>
+				</div>
+			</div>
+
 			<div class="agentgarrison-card">
 				<h2 class="agentgarrison-card__title"><?php esc_html_e( 'How to test', 'agentgarrison' ); ?></h2>
 				<p class="agentgarrison-card__desc" style="margin-bottom:14px;"><?php esc_html_e( 'The easiest way to check it is working: click the button below to open a sample page as Markdown in a new tab. This is exactly what an AI agent receives.', 'agentgarrison' ); ?></p>

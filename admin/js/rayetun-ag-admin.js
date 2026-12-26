@@ -1340,6 +1340,47 @@
 		setTimeout( function () { $btn.prop( 'disabled', false ); }, 600 );
 	} );
 
+	// "Test my site": the server requests one page as a browser and as an agent.
+	$( document ).on( 'click', '.js-test-markdown', function () {
+		var $btn  = $( this );
+		var $card = $btn.closest( '.js-md-test' );
+		var $out  = $card.find( '.js-md-test-result' );
+		$btn.prop( 'disabled', true );
+		$card.find( '.js-md-test-status' ).attr( 'role', 'status' ).css( 'color', '' ).text( $card.data( 'running' ) );
+		bwPost( 'rayetun_ag_test_markdown', {}, function ( data ) {
+			$btn.prop( 'disabled', false );
+			$card.find( '.js-md-test-status' ).text( '' );
+			$card.find( '.js-md-test-link' ).attr( 'href', data.url ).text( data.title || data.url );
+			var sizes = String( $card.data( 'sizes' ) )
+				.replace( '%1$s', data.html )
+				.replace( '%2$s', data.md )
+				.replace( '%3$s', Number( data.tokens ).toLocaleString() )
+				.replace( '%4$s', data.ratio );
+			$card.find( '.js-md-test-sizes' ).text( data.ratio ? sizes : '' );
+			var $list = $card.find( '.js-md-test-checks' ).empty();
+			var failed = false;
+			$.each( data.checks || [], function ( i, check ) {
+				failed = failed || ! check.ok;
+				$( '<li>' )
+					.addClass( check.ok ? 'is-ok' : 'is-fail' )
+					.append( $( '<span class="ag-md-test__badge">' ).text( check.ok ? $card.data( 'pass' ) : $card.data( 'fail' ) ) )
+					.append( document.createTextNode( ' ' + check.label ) )
+					.appendTo( $list );
+			} );
+			var lines = [];
+			$.each( data.headers || {}, function ( name, value ) {
+				if ( value ) { lines.push( name + ': ' + value ); }
+			} );
+			$card.find( '.js-md-test-headers' ).text( lines.join( '\n' ) );
+			$card.find( '.js-md-test-cachehint' ).prop( 'hidden', ! failed );
+			$out.prop( 'hidden', false );
+		}, function ( data ) {
+			$btn.prop( 'disabled', false );
+			$out.prop( 'hidden', true );
+			showStatus( $card.find( '.js-md-test-status' ), ( data && data.message ) || bw.strings.error, true );
+		} );
+	} );
+
 	$( document ).on( 'click', '.js-save-markdown-settings', function () {
 		var $btn  = $( this );
 		var types = [];
