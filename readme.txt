@@ -5,7 +5,7 @@ Tags:              ai-bot, ai-seo, geo, llms.txt, ai visibility
 Requires at least: 6.2
 Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        1.3.0
+Stable tag:        1.3.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -257,6 +257,15 @@ Not to try it: Demo Mode shows sample results from your own posts. For real answ
 
 == Changelog ==
 
+= 1.3.1 =
+* Markdown for Agents: new "Test my site" check. Your server asks for one page as a browser and as an AI agent, then shows how much smaller the Markdown copy is, the headers the agent received, and whether a page cache mixes the two up.
+* Markdown for Agents can now be turned on in the last step of the setup wizard. It stays off unless you tick it.
+* Fixed: pages served as Markdown sent the `Vary: Accept` header twice.
+* Fixed: words ran together where blocks met (for example "GuidesAI visibility") in llms.txt descriptions, llms-full.txt, the Content Scorer, the Citation Monitor samples and the MCP tools. Paragraphs and list items are now kept apart, and shortcodes are removed.
+* Citation Monitor and AI assists: updated the OpenAI model (gpt-4o-mini shuts down on 14 January 2027) and the Perplexity model (the old one was retired, so Perplexity checks had stopped working). Developers can change the model with the `rayetun_ag_openai_model`, `rayetun_ag_anthropic_model` and `rayetun_ag_perplexity_model` filters.
+* A failed provider request now says why, for example an invalid key or an unknown model.
+* New plugin icon.
+
 = 1.3.0 =
 Trust and clarity release. No new modules; existing ones are safer, more honest and easier to understand.
 
@@ -315,6 +324,9 @@ Trust and clarity release. No new modules; existing ones are safer, more honest 
 * Privacy: suggested privacy-policy text and integration with WordPress Export/Erase Personal Data tools. Everything runs locally on your own site.
 
 == Upgrade Notice ==
+= 1.3.1 =
+Perplexity checks work again, the OpenAI model is updated before gpt-4o-mini shuts down, and Markdown for Agents gets a one-click site test.
+
 = 1.3.0 =
 Security and clarity update: keeps password-protected posts away from AI tools, stops showing saved API keys in the page, and makes the honeypot safe behind CDNs. Recommended for all sites.
 
@@ -346,6 +358,9 @@ The health check requests your own site's `/llms.txt` URL using `wp_remote_get()
 
 **robots.txt import — self-request (not a third party)**
 The Bot Control import wizard reads your own site's `/robots.txt` once, when you click Import, so your existing rules can be mapped to the bot list. No data is sent to any third party.
+
+**Markdown for Agents test — self-request (not a third party)**
+When you click "Test my site" on the Markdown for Agents screen, your server requests one of your own published pages three times with `wp_remote_get()` (as a browser, as an agent asking for Markdown, then as a browser again) to check the headers and sizes. This is a request from your server to itself. No data is sent to any third party.
 
 **Anthropic (Claude) — Citation Monitor (optional)**
 Only used if you enter an Anthropic API key in Citation Monitor. When a scan runs, AgentGarrison sends your tracked questions to Anthropic's Messages API to determine whether your pages are cited.
