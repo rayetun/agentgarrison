@@ -272,15 +272,7 @@ class Rayetun_AG_AI_Provider {
 				'Authorization' => 'Bearer ' . $keys['openai'],
 				'Content-Type'  => 'application/json',
 			),
-			'body'    => wp_json_encode( array(
-				// gpt-4o-mini shuts down on 14 January 2027; gpt-6-luna is OpenAI's listed
-				// replacement. Filterable so a site can change it without a release.
-				'model'                 => (string) apply_filters( 'rayetun_ag_openai_model', 'gpt-6-luna' ),
-				'messages'              => array( array( 'role' => 'user', 'content' => $prompt ) ),
-				// Newer models reject max_tokens. Reasoning tokens count toward this
-				// limit, so leave room for them on top of the answer.
-				'max_completion_tokens' => max( 2000, 4 * (int) $max ),
-			) ),
+			'body'    => wp_json_encode( self::openai_body( $prompt, $max ) ),
 		) );
 
 		if ( is_wp_error( $response ) ) {
@@ -296,6 +288,33 @@ class Rayetun_AG_AI_Provider {
 			'citations' => array(),
 			'backend'   => 'openai',
 		);
+	}
+
+	/**
+	 * Chat Completions body. gpt-4o-mini shuts down on 14 January 2027 and
+	 * gpt-6-luna is OpenAI's listed replacement; the model is filterable so a
+	 * site can change it without waiting for a release.
+	 *
+	 * @param string $prompt Prompt.
+	 * @param int    $max    Tokens wanted for the answer.
+	 * @return array
+	 */
+	private static function openai_body( $prompt, $max ) {
+		$model = (string) apply_filters( 'rayetun_ag_openai_model', 'gpt-6-luna' );
+		$body  = array(
+			'model'    => $model,
+			'messages' => array( array( 'role' => 'user', 'content' => $prompt ) ),
+		);
+		if ( preg_match( '/^gpt-(?:3|4)/', $model ) ) {
+			// Older, non-reasoning models.
+			$body['max_tokens'] = (int) $max;
+		} else {
+			// Reasoning models take max_completion_tokens, and their reasoning
+			// counts toward it, so keep reasoning short and leave room for it.
+			$body['reasoning_effort']      = 'low';
+			$body['max_completion_tokens'] = max( 2000, 4 * (int) $max );
+		}
+		return $body;
 	}
 
 	private static function complete_perplexity( $prompt, $max ) {
