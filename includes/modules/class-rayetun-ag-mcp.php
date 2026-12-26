@@ -288,7 +288,7 @@ class Rayetun_AG_MCP {
 			$markdown = Rayetun_AG_Markdown_Agents::get_instance()->build_markdown( $post );
 		}
 		if ( '' === $markdown ) {
-			$markdown = wp_strip_all_tags( apply_filters( 'the_content', $post->post_content ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+			$markdown = Rayetun_AG_Content_Access::plain_text( apply_filters( 'the_content', $post->post_content ), true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		}
 
 		return array(

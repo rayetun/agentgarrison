@@ -1468,6 +1468,13 @@ select.agentgarrison-select:focus {
   color: var(--ag-text);
 }
 
+/* Final step: the Markdown for Agents opt-in */
+.ag-wizard-option { max-width: 440px; margin: 16px auto 0; text-align: left; border: 1px solid var(--ag-border); border-radius: 9px; padding: 12px 16px; }
+.ag-wizard-option__label { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ag-text); cursor: pointer; }
+.ag-wizard-option__label input { margin-top: 2px; flex: none; }
+.ag-wizard-option__label strong { display: block; margin-bottom: 2px; }
+.ag-wizard-option .agentgarrison-hint { margin: 8px 0 0 26px; }
+
 /* Footer */
 .ag-wizard-footer {
   display: flex;
@@ -1879,7 +1886,22 @@ body[class*="page_agentgarrison"] #wpbody-content .error {
 .ag-wizard-idea:disabled { opacity: 0.45; cursor: default; }
 .ag-wizard-questions .agentgarrison-hint { margin-top: 6px; line-height: 1.5; }
 .ag-wizard-next-steps { max-width: 500px; }
+.ag-wizard-option { max-width: 500px; }
 .ag-wizard-next-steps li { line-height: 1.5; }
 .ag-wizard-next-steps a { color: var(--ag-primary); font-weight: 600; }
 .agentgarrison-dark .ag-wizard-idea { background: #141E22; }
 .agentgarrison-dark .ag-wizard-next-steps a { color: #5eead4; }
+
+/* Markdown for Agents: "Test my site" results */
+.ag-md-test { margin-top: 16px; }
+.ag-md-test__page { margin: 0 0 6px; font-weight: 600; }
+.ag-md-test__sizes { margin: 0 0 12px; font-size: 14px; color: var(--ag-text); }
+.ag-md-test__checks { list-style: none; margin: 0 0 12px; padding: 0; }
+.ag-md-test__checks li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; font-size: 13px; border-top: 1px solid var(--ag-border); }
+.ag-md-test__badge { flex: none; min-width: 72px; text-align: center; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.ag-md-test__checks .is-ok .ag-md-test__badge { background: #E6F4EA; color: #1E6B34; }
+.ag-md-test__checks .is-fail .ag-md-test__badge { background: #FDECEA; color: #9B1C1C; }
+.ag-md-test__headers summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ag-primary); }
+.ag-md-test__headers pre { margin-top: 8px; white-space: pre-wrap; word-break: break-all; }
+.agentgarrison-dark .ag-md-test__checks .is-ok .ag-md-test__badge { background: #12352A; color: #86EFAC; }
+.agentgarrison-dark .ag-md-test__checks .is-fail .ag-md-test__badge { background: #3B1416; color: #FCA5A5; }

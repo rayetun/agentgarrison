@@ -417,11 +417,11 @@ class Rayetun_AG_Llms_Txt {
 					continue;
 				}
 
-				$excerpt = $post->post_excerpt ? $post->post_excerpt : wp_trim_words( wp_strip_all_tags( $post->post_content ), 25 );
+				$excerpt = $post->post_excerpt ? $post->post_excerpt : wp_trim_words( Rayetun_AG_Content_Access::plain_text( $post->post_content ), 25 );
 				$lines[] = $this->format_link_line( $post->post_title, get_permalink( $post->ID ), $excerpt );
 
 				if ( $extended ) {
-					$body = trim( preg_replace( "/\n{3,}/", "\n\n", wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) ) );
+					$body = Rayetun_AG_Content_Access::plain_text( $post->post_content, true );
 					if ( '' !== $body ) {
 						$full_sections[] = '### ' . wp_strip_all_tags( $post->post_title ) . "\n" . 'Source: ' . esc_url_raw( get_permalink( $post->ID ) ) . "\n\n" . $body;
 					}

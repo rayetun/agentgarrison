@@ -227,8 +227,9 @@ class Rayetun_AG_AI_Provider {
 				'Content-Type'      => 'application/json',
 			),
 			'body'    => wp_json_encode( array(
-				// Fast, low-cost tier — matches the gpt-4o-mini choice on the OpenAI path.
-				'model'      => 'claude-haiku-4-5',
+				// Fast, low-cost tier. Filterable so a site can move to another model
+				// without waiting for a plugin release.
+				'model'      => (string) apply_filters( 'rayetun_ag_anthropic_model', 'claude-haiku-4-5' ),
 				'max_tokens' => $max,
 				'messages'   => array( array( 'role' => 'user', 'content' => $prompt ) ),
 			) ),
@@ -238,7 +239,7 @@ class Rayetun_AG_AI_Provider {
 			return $response;
 		}
 		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			return new WP_Error( 'rayetun_ag_anthropic_http', __( 'Anthropic request failed.', 'agentgarrison' ) );
+			return new WP_Error( 'rayetun_ag_anthropic_http', self::http_error_message( __( 'Anthropic request failed.', 'agentgarrison' ), $response ) );
 		}
 
 		// The Messages API returns content as an array of blocks; concatenate the text ones.
@@ -271,18 +272,14 @@ class Rayetun_AG_AI_Provider {
 				'Authorization' => 'Bearer ' . $keys['openai'],
 				'Content-Type'  => 'application/json',
 			),
-			'body'    => wp_json_encode( array(
-				'model'      => 'gpt-4o-mini',
-				'messages'   => array( array( 'role' => 'user', 'content' => $prompt ) ),
-				'max_tokens' => $max,
-			) ),
+			'body'    => wp_json_encode( self::openai_body( $prompt, $max ) ),
 		) );
 
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
 		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			return new WP_Error( 'rayetun_ag_openai_http', __( 'OpenAI request failed.', 'agentgarrison' ) );
+			return new WP_Error( 'rayetun_ag_openai_http', self::http_error_message( __( 'OpenAI request failed.', 'agentgarrison' ), $response ) );
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -291,6 +288,33 @@ class Rayetun_AG_AI_Provider {
 			'citations' => array(),
 			'backend'   => 'openai',
 		);
+	}
+
+	/**
+	 * Chat Completions body. gpt-4o-mini shuts down on 14 January 2027 and
+	 * gpt-6-luna is OpenAI's listed replacement; the model is filterable so a
+	 * site can change it without waiting for a release.
+	 *
+	 * @param string $prompt Prompt.
+	 * @param int    $max    Tokens wanted for the answer.
+	 * @return array
+	 */
+	private static function openai_body( $prompt, $max ) {
+		$model = (string) apply_filters( 'rayetun_ag_openai_model', 'gpt-6-luna' );
+		$body  = array(
+			'model'    => $model,
+			'messages' => array( array( 'role' => 'user', 'content' => $prompt ) ),
+		);
+		if ( preg_match( '/^gpt-(?:3|4)/', $model ) ) {
+			// Older, non-reasoning models.
+			$body['max_tokens'] = (int) $max;
+		} else {
+			// Reasoning models take max_completion_tokens, and their reasoning
+			// counts toward it, so keep reasoning short and leave room for it.
+			$body['reasoning_effort']      = 'low';
+			$body['max_completion_tokens'] = max( 2000, 4 * (int) $max );
+		}
+		return $body;
 	}
 
 	private static function complete_perplexity( $prompt, $max ) {
@@ -306,7 +330,8 @@ class Rayetun_AG_AI_Provider {
 				'Content-Type'  => 'application/json',
 			),
 			'body'    => wp_json_encode( array(
-				'model'    => 'llama-3.1-sonar-small-128k-online',
+				// The llama-3.1-sonar models were retired in 2025. Filterable.
+				'model'    => (string) apply_filters( 'rayetun_ag_perplexity_model', 'sonar' ),
 				'messages' => array( array( 'role' => 'user', 'content' => $prompt ) ),
 			) ),
 		) );
@@ -315,14 +340,52 @@ class Rayetun_AG_AI_Provider {
 			return $response;
 		}
 		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			return new WP_Error( 'rayetun_ag_perplexity_http', __( 'Perplexity request failed.', 'agentgarrison' ) );
+			return new WP_Error( 'rayetun_ag_perplexity_http', self::http_error_message( __( 'Perplexity request failed.', 'agentgarrison' ), $response ) );
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+		// Sources come as "citations" (a list of URLs) and, in newer responses,
+		// "search_results" (objects with a url).
+		$citations = isset( $body['citations'] ) ? array_values( array_filter( (array) $body['citations'], 'is_string' ) ) : array();
+		if ( ! empty( $body['search_results'] ) && is_array( $body['search_results'] ) ) {
+			foreach ( $body['search_results'] as $result ) {
+				if ( is_array( $result ) && ! empty( $result['url'] ) && is_string( $result['url'] ) ) {
+					$citations[] = $result['url'];
+				}
+			}
+		}
 		return array(
 			'content'   => (string) ( $body['choices'][0]['message']['content'] ?? '' ),
-			'citations' => isset( $body['citations'] ) ? (array) $body['citations'] : array(),
+			'citations' => array_values( array_unique( $citations ) ),
 			'backend'   => 'perplexity',
 		);
+	}
+
+	/**
+	 * A failed request's message with the provider's own reason added (for
+	 * example "model not found"), so the owner can see what to fix. Shown only
+	 * to administrators; the API key is never part of the response body.
+	 *
+	 * @param string         $prefix   Generic message.
+	 * @param array|WP_Error $response HTTP response.
+	 * @return string
+	 */
+	private static function http_error_message( $prefix, $response ) {
+		$code   = (int) wp_remote_retrieve_response_code( $response );
+		$body   = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		$reason = '';
+		if ( is_array( $body ) ) {
+			if ( isset( $body['error']['message'] ) && is_string( $body['error']['message'] ) ) {
+				$reason = $body['error']['message'];
+			} elseif ( isset( $body['error'] ) && is_string( $body['error'] ) ) {
+				$reason = $body['error'];
+			}
+		}
+		$reason = trim( wp_strip_all_tags( $reason ) );
+		if ( strlen( $reason ) > 200 ) {
+			$reason = substr( $reason, 0, 197 ) . '...';
+		}
+		/* translators: 1: generic failure message, 2: HTTP status code, 3: the provider's reason. */
+		return '' !== $reason ? sprintf( __( '%1$s (HTTP %2$d: %3$s)', 'agentgarrison' ), $prefix, $code, $reason ) : sprintf( __( '%1$s (HTTP %2$d)', 'agentgarrison' ), $prefix, $code );
 	}
 }
