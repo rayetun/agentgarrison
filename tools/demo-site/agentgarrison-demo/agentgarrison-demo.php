@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AgentGarrison – Demo Site
  * Description:       Builds the public demo at agentgarrison.rayetun.com (Tools → Build the demo): the home page, the blog and its articles, and turns on the AgentGarrison features a visitor can open. Stays active on the demo site: it measures the site's own responses every hour and draws the live pieces of the home page (AI bots seen, Markdown sizes, the files a machine reads). Pairs with the AgentGarrison Demo theme.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  agentgarrison
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AGDEMO_VERSION', '2.0.0' );
+define( 'AGDEMO_VERSION', '2.1.0' );
 define( 'AGDEMO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGDEMO_URL', plugin_dir_url( __FILE__ ) );
 

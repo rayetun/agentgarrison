@@ -320,6 +320,32 @@ body.admin-bar .ag-header { top: 32px; }
 .ag-prose blockquote { border-left: 3px solid var(--ag-teal); margin-left: 0; padding-left: 1.2em; font-style: italic; }
 .ag-prose a { text-underline-offset: 3px; }
 
+/* long articles: "In short", "On this page", tables, code */
+.ag-prose .ag-keypoints { background: var(--ag-ink); color: var(--ag-paper); border-radius: 16px; padding: 24px 28px 26px; font-size: 1.0625rem; }
+.ag-prose .ag-keypoints__label, .ag-prose .ag-toc__label { font: 700 0.75rem var(--ag-mono); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 12px; }
+.ag-prose .ag-keypoints__label { color: var(--ag-mint); }
+.ag-prose .ag-keypoints ul { margin: 0; }
+.ag-prose .ag-keypoints li::marker { color: var(--ag-mint); }
+.ag-prose .ag-keypoints code { color: var(--ag-mint); background: rgba(94, 234, 212, 0.1); }
+.ag-prose .ag-toc { border: 1px solid var(--ag-rule-paper); border-radius: 16px; padding: 22px 28px; font-size: 1rem; }
+.ag-prose .ag-toc__label { color: var(--ag-muted); }
+.ag-prose .ag-toc ul { margin: 0; columns: 2 220px; column-gap: 32px; }
+.ag-prose .ag-toc li { break-inside: avoid; margin: 0 0 6px; }
+.ag-prose .ag-toc ul { list-style: none; padding-left: 0; }
+.ag-prose .ag-toc li::before { content: "→ "; color: var(--ag-teal); }
+.ag-prose .ag-toc a { color: inherit; text-decoration-color: var(--ag-rule-paper); }
+.ag-prose .ag-toc a:hover { color: var(--ag-teal); text-decoration-color: currentColor; }
+.ag-prose code { font-size: 0.88em; background: rgba(6, 21, 29, 0.06); padding: 0.1em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+.ag-prose pre.wp-block-code { background: var(--ag-ink); color: var(--ag-paper); border: 0; border-radius: 12px; padding: 18px 20px; font-size: 0.875rem; line-height: 1.6; overflow-x: auto; white-space: pre; }
+.ag-prose pre.wp-block-code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; color: inherit; }
+.ag-prose .wp-block-table { overflow-x: auto; }
+.ag-prose .wp-block-table table { border-collapse: collapse; width: 100%; font-size: 0.975rem; line-height: 1.5; }
+.ag-prose .wp-block-table th { font: 700 0.75rem var(--ag-mono); letter-spacing: 0.06em; text-transform: uppercase; text-align: left; color: var(--ag-muted); border: 0; border-bottom: 2px solid var(--ag-ink); padding: 10px 14px 10px 0; }
+.ag-prose .wp-block-table td { border: 0; border-bottom: 1px solid var(--ag-rule-paper); padding: 12px 14px 12px 0; vertical-align: top; }
+.ag-prose .wp-block-table td code { overflow-wrap: normal; white-space: nowrap; }
+.ag-prose .ag-faq { margin-top: 1.4em; }
+.ag-prose .ag-faq .agentgarrison-qa summary { font-size: 1.0625rem; }
+
 /* the two boxes under an article */
 .ag-aside { padding-bottom: clamp(56px, 7vw, 96px); }
 .ag-twin { background: var(--ag-ink); color: var(--ag-paper); border-radius: 16px; padding: 28px 30px; display: grid; grid-template-columns: 1fr auto; gap: 20px 32px; align-items: center; margin-top: 3rem; }

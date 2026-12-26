@@ -219,6 +219,16 @@ function agdemo_table( array $head, array $rows, string $class = '', string $cap
 }
 
 /**
+ * A code block. The text is escaped here.
+ *
+ * @param string $code Plain text.
+ * @return string
+ */
+function agdemo_code( string $code ): string {
+	return '<!-- wp:code --><pre class="wp-block-code"><code>' . esc_html( $code ) . '</code></pre><!-- /wp:code -->';
+}
+
+/**
  * Raw HTML, for the few pieces no core block can hold.
  *
  * @param string $html Markup.

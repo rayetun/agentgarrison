@@ -212,9 +212,11 @@ function agdemo_sideload( string $key, string $url, string $alt ): int {
  * @return void
  */
 function agdemo_make_images(): void {
-	$icon = agdemo_sideload( 'icon', 'https://ps.w.org/agentgarrison/assets/icon-256x256.png', '' );
+	// "icon-2" is the shield without a background (December 2026). A new key
+	// makes a site built with the first icon fetch the new one.
+	$icon = agdemo_sideload( 'icon-2', 'https://raw.githubusercontent.com/rayetun/agentgarrison/main/.wordpress-org/icon-256x256.png', '' );
 	if ( ! $icon ) {
-		$icon = agdemo_sideload( 'icon', 'https://raw.githubusercontent.com/rayetun/agentgarrison/main/.wordpress-org/icon-256x256.png', '' );
+		$icon = agdemo_sideload( 'icon-2', 'https://ps.w.org/agentgarrison/assets/icon-256x256.png', '' );
 	}
 	if ( $icon ) {
 		update_option( 'site_logo', $icon );
@@ -310,7 +312,9 @@ function agdemo_upsert( string $group, string $key, array $args ): int {
 		'comment_status' => 'closed',
 		'ping_status'    => 'closed',
 	);
-	if ( ! empty( $args['date'] ) ) {
+	// A date only when the post is new: a rebuild must not move a published
+	// article's date (search engines read it), it only updates the content.
+	if ( ! empty( $args['date'] ) && ! $id ) {
 		$post['post_date']     = (string) $args['date'];
 		$post['post_date_gmt'] = get_gmt_from_date( (string) $args['date'] );
 	}

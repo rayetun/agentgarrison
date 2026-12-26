@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="AgentGarrison">
+<title>AgentGarrison</title>
+<defs><clipPath id="c"><path d="M128 18C150 30 180 38 212 40V118C212 178 178 218 128 240C78 218 44 178 44 118V40C76 38 106 30 128 18Z"/></clipPath></defs>
+<style>
+.md{transform-box:fill-box;transform-origin:left center;animation:type 4.8s ease-out infinite}
+.m2{animation-delay:.25s}.m3{animation-delay:.5s}.m4{animation-delay:.75s}
+.beam{animation:beam 4.8s ease-in-out infinite}
+@keyframes type{0%,4%{transform:scaleX(0)}18%,86%{transform:scaleX(1)}96%,100%{transform:scaleX(0)}}
+@keyframes beam{0%,100%{opacity:.35}20%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.md,.beam{animation:none}}
+</style>
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="128" height="256" fill="#f3f0e8"/>
+<rect x="128" y="0" width="128" height="256" fill="#06151d"/>
+<rect x="66" y="66" width="50" height="11" rx="5.5" fill="#06151d"/>
+<rect x="66" y="88" width="52" height="32" rx="7" fill="#9fd9d1"/>
+<rect x="66" y="132" width="50" height="7" rx="3.5" fill="#b8c1c2"/>
+<rect x="66" y="148" width="42" height="7" rx="3.5" fill="#b8c1c2"/>
+<rect x="74" y="164" width="42" height="7" rx="3.5" fill="#b8c1c2"/>
+<rect x="88" y="180" width="28" height="7" rx="3.5" fill="#b8c1c2"/>
+<g stroke="#5eead4" stroke-width="5" stroke-linecap="round"><path d="M148 62L144 84M160 62L156 84M141 69H164M139 78H162"/></g>
+<rect class="md" x="140" y="100" width="48" height="7" rx="3.5" fill="#5eead4"/>
+<rect class="md m2" x="140" y="116" width="38" height="7" rx="3.5" fill="#5eead4" opacity=".75"/>
+<rect class="md m3" x="140" y="132" width="46" height="7" rx="3.5" fill="#5eead4" opacity=".75"/>
+<rect class="md m4" x="140" y="148" width="30" height="7" rx="3.5" fill="#5eead4" opacity=".75"/>
+<rect class="beam" x="126" y="0" width="4" height="256" fill="#5eead4"/>
+</g>
+<path d="M128 18C150 30 180 38 212 40V118C212 178 178 218 128 240C78 218 44 178 44 118V40C76 38 106 30 128 18Z" fill="none" stroke="#0b6674" stroke-width="8" stroke-linejoin="round"/>
+</svg>

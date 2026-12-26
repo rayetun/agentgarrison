@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="AgentGarrison">
+<title>AgentGarrison</title>
+<defs>
+<linearGradient id="s" x1="0" y1="18" x2="0" y2="240" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0b6674"/></linearGradient>
+</defs>
+<path d="M128 18C150 30 180 38 212 40V118C212 178 178 218 128 240C78 218 44 178 44 118V40C76 38 106 30 128 18Z" fill="url(#s)" stroke="#0b5963" stroke-width="4" stroke-linejoin="round"/>
+<path d="M128 34C147 44 172 51 198 53V118C198 170 169 204 128 223C87 204 58 170 58 118V53C84 51 109 44 128 34Z" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>
+<path d="M128 72V94" stroke="#f3f0e8" stroke-width="7" stroke-linecap="round"/>
+<circle cx="128" cy="66" r="9" fill="#f3f0e8"/>
+<rect x="72" y="118" width="10" height="26" rx="5" fill="#f3f0e8"/>
+<rect x="174" y="118" width="10" height="26" rx="5" fill="#f3f0e8"/>
+<rect x="80" y="94" width="96" height="78" rx="24" fill="#f3f0e8"/>
+<rect x="92" y="108" width="72" height="44" rx="14" fill="#06151d"/>
+<rect x="108" y="121" width="12" height="18" rx="6" fill="#5eead4"/>
+<rect x="136" y="121" width="12" height="18" rx="6" fill="#5eead4"/>
+</svg>
