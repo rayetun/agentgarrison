@@ -215,7 +215,7 @@ $rayetun_ag_evt_count = $rayetun_ag_agent->get_event_count();
 						$rayetun_ag_ev_user = $rayetun_ag_ev->actor_id ? get_userdata( $rayetun_ag_ev->actor_id ) : false;
 						$rayetun_ag_ev_who  = $rayetun_ag_ev_user ? $rayetun_ag_ev_user->display_name : __( 'Unauthenticated', 'agentgarrison' );
 						$rayetun_ag_ev_res  = $rayetun_ag_ev->result ? $rayetun_ag_ev->result : 'success';
-						$rayetun_ag_ev_cls  = 'error' === $rayetun_ag_ev_res ? 'is-blocked' : 'is-allowed';
+						$rayetun_ag_ev_cls  = in_array( $rayetun_ag_ev_res, array( 'error', 'blocked' ), true ) ? 'is-blocked' : 'is-allowed';
 					?>
 					<tr>
 						<td class="agentgarrison-last-seen"><?php echo esc_html( sprintf( /* translators: %s: human time diff */ __( '%s ago', 'agentgarrison' ), $rayetun_ag_ev_ago ) ); ?></td>
