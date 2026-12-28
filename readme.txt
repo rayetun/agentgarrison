@@ -5,7 +5,7 @@ Tags:              ai-bot, ai-seo, geo, llms.txt, ai visibility
 Requires at least: 6.2
 Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        1.3.1
+Stable tag:        1.3.2
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,7 +65,7 @@ Serve clean, token-efficient Markdown to AI agents on your normal URLs, from you
 
 = 🛡️ AI Agent Control =
 
-With the WordPress Abilities API and the MCP Adapter plugin, AI agents can *run actions* on your site, not just read it. Agent Control is the counterpart to Bot Control: choose which Abilities agents may reach over MCP (allow or block a whole category, or single Abilities, using the core `mcp_exposed_abilities` filter; off by default so activation never changes an existing setup), and keep a local log of every Ability an agent runs (which one, who, source, outcome), pruned on your retention schedule. Exposure control works from WordPress 6.9; the activity log needs WordPress 7.1, because that is when WordPress started reporting executions. The dashboard's "What works on this site" panel shows the status.
+With the WordPress Abilities API and the MCP Adapter plugin, AI agents can *run actions* on your site, not just read it. Agent Control is the counterpart to Bot Control: choose which Abilities agents may reach over MCP (allow or block a whole category, or single Abilities; a blocked Ability is marked as not available to MCP when it registers, and MCP tool calls to it are refused; off by default so activation never changes an existing setup), and keep a local log of every Ability run, including runs that fail and calls Agent Control refuses (which one, who, source, outcome), pruned on your retention schedule. Exposure control works from WordPress 6.9; the activity log needs WordPress 7.1, because that is when WordPress started reporting executions. The dashboard's "What works on this site" panel shows the status.
 
 ---
 
@@ -257,6 +257,11 @@ Not to try it: Demo Mode shows sample results from your own posts. For real answ
 
 == Changelog ==
 
+= 1.3.2 =
+* Fixed: Agent Control's allow and block choices had no effect with the MCP Adapter plugin. They were applied through a filter the adapter never calls. A blocked Ability is now marked as not available to MCP when it registers, which the adapter checks for discovery, Ability info and execution. Calls to a blocked Ability through an MCP tool are also refused.
+* Fixed: the activity log only recorded Ability runs that succeeded. Runs that return an error or fail output validation are now logged as "Error", and calls Agent Control refuses are logged as "Blocked".
+* "Allow" never makes an Ability available that its plugin did not offer to MCP. Agent Control can only narrow what agents reach.
+
 = 1.3.1 =
 * Markdown for Agents: new "Test my site" check. Your server asks for one page as a browser and as an AI agent, then shows how much smaller the Markdown copy is, the headers the agent received, and whether a page cache mixes the two up.
 * Markdown for Agents can now be turned on in the last step of the setup wizard. It stays off unless you tick it.
@@ -324,6 +329,9 @@ Trust and clarity release. No new modules; existing ones are safer, more honest 
 * Privacy: suggested privacy-policy text and integration with WordPress Export/Erase Personal Data tools. Everything runs locally on your own site.
 
 == Upgrade Notice ==
+= 1.3.2 =
+Agent Control's allow and block choices now take effect with the MCP Adapter, and failed and blocked Ability runs are logged. Recommended if you use Agent Control.
+
 = 1.3.1 =
 Perplexity checks work again, the OpenAI model is updated before gpt-4o-mini shuts down, and Markdown for Agents gets a one-click site test.
 

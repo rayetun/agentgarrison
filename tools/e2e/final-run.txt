@@ -1,0 +1,87 @@
+== A. Exposure NOT managed (default) ==
+PASS  all public test abilities listed, hidden one not
+        -> ['agother/ping', 'agtest/bad-output', 'agtest/delete-note', 'agtest/fail', 'agtest/read-note']
+PASS  delete-note runs
+        -> OK {"success":true,"data":{"deleted":true}}
+
+== B. Managed: block category agtest, allow read-note, allow hidden ==
+PASS  discover: only read-note from agtest, agother still listed
+        -> ['agother/ping', 'agtest/read-note']
+PASS  core abilities still listed
+        -> ['core/get-environment-info', 'core/get-site-info', 'core/get-user-info']
+PASS  execute blocked delete-note refused
+        -> ERROR Ability 'agtest/delete-note' not found on this WordPress site, and no ability you can call
+PASS  get-info blocked delete-note refused
+        -> ERROR Ability 'agtest/delete-note' not found on this WordPress site, and no 
+PASS  execute allowed read-note works
+        -> OK {"success":true,"data":{"note":"hello"}}
+PASS  'allow' does not widen: hidden stays hidden
+        -> ERROR Ability 'agtest/hidden' not found on this WordPress site, and no ability you can call has 
+   log:
+  mcp-adapter/discover-abilities | success | rest | user 1
+  agtest/delete-note | blocked | rest | user 1
+  agtest/delete-note | blocked | rest | user 1
+  agtest/read-note | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+
+PASS  each refused delete-note call (execute + get-info) logged once as blocked
+        -> 2
+PASS  not-public ability (not blocked by policy) not logged as blocked
+        -> False
+== C. Managed: single ability block only ==
+PASS  ping hidden, all agtest public ones listed
+        -> ['agtest/bad-output', 'agtest/delete-note', 'agtest/fail', 'agtest/read-note']
+PASS  ping refused
+        -> ERROR Ability 'agother/ping' not found on this WordPress site, and no ability you can call has a
+PASS  ping refusal logged as blocked
+        ->   agother/ping | blocked | rest | user 1
+
+
+== D. Managed: master switch off ==
+   tools/list: []
+PASS  nothing from agtest/agother reachable
+        -> (discover tool gone)
+PASS  execute read-note refused
+        -> refused (tool gone)
+
+== E. Activity log (not managed) ==
+   read-note: OK {"success":true,"data":{"note":"hello"}}
+   fail: ERROR Deliberate failure
+   bad-output: ERROR Ability "agtest/bad-output" has invalid output. Reason: output is not of type integer.
+   log:
+  agtest/read-note | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/fail | error | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/bad-output | error | rest | user 1
+
+PASS  success logged
+        ->   agtest/read-note | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/fail | error | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/bad-output | error | rest | user 1
+
+PASS  callback error logged
+        ->   agtest/read-note | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/fail | error | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/bad-output | error | rest | user 1
+
+PASS  output-validation failure logged
+        ->   agtest/read-note | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/fail | error | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  mcp-adapter/execute-ability | success | rest | user 1
+  agtest/bad-output | error | rest | user 1
+
+
+== F. Permissions still apply (Subscriber, not managed) ==
+   sub read-note: OK {"success":true,"data":{"note":"hello"}}
+
+FAILED: 0

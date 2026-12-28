@@ -33,6 +33,22 @@ class Rayetun_AG_Agent_Control {
 
 	private $settings = array();
 
+	/**
+	 * Names of abilities whose run has started but not yet been recorded,
+	 * newest last (runs can nest).
+	 *
+	 * @var string[]
+	 */
+	private $pending_runs = array();
+
+	/**
+	 * Blocked Abilities already logged in this request, so one refused call
+	 * is recorded once even when several hooks see it.
+	 *
+	 * @var array<string,bool>
+	 */
+	private $logged_blocks = array();
+
 	public static function get_instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -47,12 +63,44 @@ class Rayetun_AG_Agent_Control {
 			// Governance: only touch MCP exposure when the owner opts in, so we
 			// never silently override an existing MCP setup on activation/upgrade.
 			if ( ! empty( $this->settings['manage_exposure'] ) ) {
+				// The MCP Adapter decides exposure from each ability's stored
+				// `meta.mcp.public` flag (McpAbilityExposure::is_public), read after
+				// registration. Setting that flag through the core registration
+				// filter covers discovery, ability info, execution and the default
+				// server's tool list in one place. Priority is late so we see what
+				// other plugins set, but the adapter resolves from the stored ability,
+				// so a later callback can't undo a block after registration.
+				add_filter( 'wp_register_ability_args', array( $this, 'filter_ability_args' ), 999, 2 );
+
+				// Defence in depth for custom MCP servers that register an ability
+				// as a tool directly (those bypass the exposure flag): hide blocked
+				// tools from tools/list and refuse them in tools/call.
+				add_filter( 'mcp_adapter_tools_list', array( $this, 'filter_tools_list' ), 20, 2 );
+				add_filter( 'mcp_adapter_pre_tool_call', array( $this, 'filter_pre_tool_call' ), 20, 3 );
+
+				// The default MCP server refuses a blocked Ability inside the
+				// permission check of its own execute / get-info Abilities, before
+				// any MCP filter runs. Watch that result (WordPress 7.1+) so the
+				// refusal still reaches the activity log as "blocked".
+				add_filter( 'wp_ability_permission_result', array( $this, 'log_blocked_permission' ), 999, 3 );
+
+				// Kept for any adapter version that applies this name; MCP Adapter
+				// 0.7.x does not, so the filters above do the real work.
 				add_filter( 'mcp_exposed_abilities', array( $this, 'filter_exposed_abilities' ), 20 );
 			}
 
-			// Audit log: WordPress 7.1 execution-lifecycle hooks. Registering these
-			// on older WordPress is harmless — the hooks simply never fire there.
-			add_filter( 'wp_after_execute_ability', array( $this, 'log_after_execute' ), 10, 3 );
+			// Audit log. Core fires `wp_after_execute_ability` only when a run
+			// succeeds: a callback that returns WP_Error, or output that fails
+			// validation, returns before it. So we note each run as it starts
+			// (`wp_before_execute_ability`), record errors from the callback
+			// (`wp_ability_execute_result`, 7.1+), record success on the after
+			// hook, and at shutdown record any run that started but never
+			// finished as an error. Registering these on older WordPress is
+			// harmless — hooks that don't exist there simply never fire.
+			add_action( 'wp_before_execute_ability', array( $this, 'log_before_execute' ), 10, 1 );
+			add_filter( 'wp_ability_execute_result', array( $this, 'log_execute_result' ), 999, 2 );
+			add_action( 'wp_after_execute_ability', array( $this, 'log_after_execute' ), 10, 3 );
+			add_action( 'shutdown', array( $this, 'log_unfinished' ) );
 
 			// Daily retention cleanup, aligned with the site's general retention setting.
 			add_action( 'init', array( $this, 'maybe_schedule_cleanup' ) );
@@ -155,6 +203,156 @@ class Rayetun_AG_Agent_Control {
 		return $is_list ? array_values( $filtered ) : $filtered;
 	}
 
+	/**
+	 * Whether an ability must be hidden from MCP under the current policy:
+	 * the master switch is off, or its effective rule is 'block'.
+	 *
+	 * "Allow" never forces an ability public. It leaves the decision to the
+	 * plugin that registered the ability, so Agent Control can only narrow what
+	 * agents reach, never widen it.
+	 *
+	 * @param string $ability_name Namespaced ability name.
+	 * @return bool
+	 */
+	public function is_blocked( $ability_name ) {
+		if ( empty( $this->settings['expose_enabled'] ) ) {
+			return true;
+		}
+		return 'block' === $this->effective_rule( (string) $ability_name );
+	}
+
+	/**
+	 * Core `wp_register_ability_args` filter: mark blocked abilities as not
+	 * exposed over MCP by setting `meta.mcp.public` to false.
+	 *
+	 * @param mixed  $args Ability registration args.
+	 * @param string $name Namespaced ability name.
+	 * @return mixed The args, with `meta.mcp.public` = false when blocked.
+	 */
+	public function filter_ability_args( $args, $name = '' ) {
+		if ( ! is_array( $args ) || ! is_string( $name ) || '' === $name ) {
+			return $args;
+		}
+		if ( ! $this->is_blocked( $name ) ) {
+			return $args;
+		}
+
+		$meta = ( isset( $args['meta'] ) && is_array( $args['meta'] ) ) ? $args['meta'] : array();
+		$mcp  = ( isset( $meta['mcp'] ) && is_array( $meta['mcp'] ) ) ? $meta['mcp'] : array();
+
+		$mcp['public']  = false;
+		$meta['mcp']    = $mcp;
+		$args['meta']   = $meta;
+
+		return $args;
+	}
+
+	/**
+	 * `mcp_adapter_tools_list`: drop ability-backed tools whose ability is blocked.
+	 *
+	 * @param mixed $tools Tool records (or tool objects) from the adapter.
+	 * @return mixed
+	 */
+	public function filter_tools_list( $tools, $server = null ) {
+		if ( ! is_array( $tools ) ) {
+			return $tools;
+		}
+		$kept = array();
+		foreach ( $tools as $tool ) {
+			$name = $this->ability_name_of_tool( $tool );
+
+			// tools/list passes protocol records; look up the McpTool behind the
+			// record by its name to find the ability it runs.
+			if ( '' === $name && is_object( $tool ) && method_exists( $tool, 'getName' )
+				&& is_object( $server ) && method_exists( $server, 'get_mcp_tool' ) ) {
+				$name = $this->ability_name_of_tool( $server->get_mcp_tool( (string) $tool->getName() ) );
+			}
+
+			if ( '' !== $name && $this->is_blocked( $name ) ) {
+				continue;
+			}
+			$kept[] = $tool;
+		}
+		return $kept;
+	}
+
+	/**
+	 * `mcp_adapter_pre_tool_call`: refuse a call to a blocked ability-backed tool.
+	 * Returning WP_Error short-circuits execution in the adapter.
+	 *
+	 * @param mixed  $args      Tool arguments.
+	 * @param string $tool_name Tool name.
+	 * @param mixed  $mcp_tool  The adapter's McpTool instance.
+	 * @return mixed The args, or WP_Error when blocked.
+	 */
+	public function filter_pre_tool_call( $args, $tool_name = '', $mcp_tool = null ) {
+		if ( is_wp_error( $args ) ) {
+			return $args;
+		}
+		$name = $this->ability_name_of_tool( $mcp_tool );
+
+		// The default server's execute-ability tool names its target in the args.
+		$target = ( is_array( $args ) && isset( $args['ability_name'] ) && is_string( $args['ability_name'] ) ) ? $args['ability_name'] : '';
+
+		foreach ( array( $target, $name ) as $candidate ) {
+			if ( '' !== $candidate && $this->is_blocked( $candidate ) ) {
+				$this->record_blocked( $candidate );
+				return new WP_Error( 'rayetun_ag_ability_blocked', __( 'This ability is not available to AI agents on this site.', 'agentgarrison' ) );
+			}
+		}
+		return $args;
+	}
+
+	/**
+	 * `wp_ability_permission_result`: when the MCP Adapter's own execute or
+	 * get-info Ability is denied for a target Ability that Agent Control blocks,
+	 * log the refusal. The permission result is returned unchanged.
+	 *
+	 * @param mixed  $permission   True, false or WP_Error.
+	 * @param string $ability_name The Ability being checked.
+	 * @param mixed  $input        Its input.
+	 * @return mixed
+	 */
+	public function log_blocked_permission( $permission, $ability_name = '', $input = null ) {
+		if ( true !== $permission
+			&& in_array( $ability_name, array( 'mcp-adapter/execute-ability', 'mcp-adapter/get-ability-info' ), true )
+			&& is_array( $input ) && isset( $input['ability_name'] ) && is_string( $input['ability_name'] )
+			&& $this->is_blocked( $input['ability_name'] ) ) {
+			$this->record_blocked( $input['ability_name'] );
+		}
+		return $permission;
+	}
+
+	/**
+	 * Log a refused call to a blocked Ability, once per request.
+	 *
+	 * @param string $ability_name Namespaced ability name.
+	 */
+	private function record_blocked( $ability_name ) {
+		if ( isset( $this->logged_blocks[ $ability_name ] ) ) {
+			return;
+		}
+		$this->logged_blocks[ $ability_name ] = true;
+		$this->record_event( $ability_name, 'blocked', $this->detect_source() );
+	}
+
+	/**
+	 * The ability behind an MCP tool, if it is ability-backed. Reads the
+	 * adapter's public observability context; anything else yields ''.
+	 *
+	 * @param mixed $tool McpTool instance (tools/call) or a tool record (tools/list).
+	 * @return string
+	 */
+	private function ability_name_of_tool( $tool ) {
+		if ( is_object( $tool ) && method_exists( $tool, 'get_observability_context' ) ) {
+			$ctx = $tool->get_observability_context();
+			if ( is_array( $ctx ) && ! empty( $ctx['ability_name'] ) && is_string( $ctx['ability_name'] ) ) {
+				return $ctx['ability_name'];
+			}
+		}
+		return '';
+	}
+
 	private function ability_name_from( $key, $value ) {
 		if ( is_string( $value ) && '' !== $value ) {
 			return $value;
@@ -199,9 +397,63 @@ class Rayetun_AG_Agent_Control {
 			}
 		}
 
+		$this->finish_run( $ability );
 		$this->record_event( $ability, $outcome, $this->detect_source() );
 
 		return $result;
+	}
+
+	/**
+	 * `wp_before_execute_ability`: a run has passed input and permission checks
+	 * and is about to execute.
+	 *
+	 * @param string $ability_name Namespaced ability name.
+	 */
+	public function log_before_execute( $ability_name = '' ) {
+		if ( is_string( $ability_name ) && '' !== $ability_name ) {
+			$this->pending_runs[] = $ability_name;
+		}
+	}
+
+	/**
+	 * `wp_ability_execute_result` (WordPress 7.1+): record a run whose execute
+	 * callback returned WP_Error. The result is returned unchanged.
+	 *
+	 * @param mixed  $result       Callback result.
+	 * @param string $ability_name Namespaced ability name.
+	 * @return mixed
+	 */
+	public function log_execute_result( $result, $ability_name = '' ) {
+		if ( is_wp_error( $result ) && is_string( $ability_name ) && '' !== $ability_name && $this->finish_run( $ability_name ) ) {
+			$this->record_event( $ability_name, 'error', $this->detect_source() );
+		}
+		return $result;
+	}
+
+	/**
+	 * `shutdown`: any run that started but was never recorded failed later
+	 * (for example its output failed validation, or PHP stopped).
+	 */
+	public function log_unfinished() {
+		while ( ! empty( $this->pending_runs ) ) {
+			$this->record_event( array_pop( $this->pending_runs ), 'error', $this->detect_source() );
+		}
+	}
+
+	/**
+	 * Remove the newest pending run of this ability.
+	 *
+	 * @param string $ability_name Namespaced ability name.
+	 * @return bool Whether a pending run was found.
+	 */
+	private function finish_run( $ability_name ) {
+		for ( $i = count( $this->pending_runs ) - 1; $i >= 0; $i-- ) {
+			if ( $this->pending_runs[ $i ] === $ability_name ) {
+				array_splice( $this->pending_runs, $i, 1 );
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private function find_ability_name( $args ) {

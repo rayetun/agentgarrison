@@ -68,7 +68,7 @@ return static function ( array $c, array $h ): array {
 				. agdemo_list(
 					array(
 						'<strong>Exposure by category or by Ability.</strong> The screen lists every registered Ability, grouped by category. Allow or block a whole category with one switch, or set single Abilities on their own.',
-						'<strong>WordPress’s own filter.</strong> The choices are applied through the <code>mcp_exposed_abilities</code> filter, the standard way to change what the MCP Adapter offers. Nothing is patched or replaced.',
+						'<strong>Built on WordPress’s own hooks.</strong> A blocked Ability is marked as not available to MCP when it registers, which is what the MCP Adapter checks before it lists or runs one. Calls to a blocked Ability through an MCP tool are also refused. Nothing is patched or replaced.',
 						'<strong>Off by default.</strong> Until you turn exposure control on, Agent Control changes nothing about what your site offers.',
 						'<strong>An activity log.</strong> From WordPress 7.1, which reports each Ability run, Agent Control records every run: which Ability, which user, where the request came from and whether it worked. Old entries are pruned on your retention schedule.',
 					)
@@ -116,7 +116,7 @@ return static function ( array $c, array $h ): array {
 		'faq'      => array(
 			array( 'What is an Ability in WordPress?', 'An Ability is a single action a plugin or theme offers, described in a standard way: a name, a description, an input and output schema, a permission check and a category. The Abilities API arrived in WordPress 6.9.' ),
 			array( 'Can AI agents change my site without my permission?', 'Only through tools your site exposes, and only within the permissions of the user the agent connects as. Without an MCP adapter, no Abilities are offered to agents over MCP. Agent Control lets you narrow the list further.' ),
-			array( 'Does Agent Control need the MCP Adapter plugin?', 'Exposure control acts on what the MCP Adapter offers, through its mcp_exposed_abilities filter, so it matters when an adapter is active. The activity log records Ability runs reported by WordPress 7.1 and later.' ),
+			array( 'Does Agent Control need the MCP Adapter plugin?', 'Exposure control decides what the MCP Adapter offers and runs, so it matters when an adapter is active. The activity log records Ability runs reported by WordPress 7.1 and later.' ),
 			array( 'Will installing AgentGarrison change what my site exposes?', 'Agent Control changes nothing until you turn exposure control on. The MCP for Agents module, on by default, registers three read-only Abilities on WordPress 6.9 and later. They only return public content, and you can switch the module off under Settings, Modules.' ),
 			array( 'What does the activity log record?', 'Which Ability ran, which user ran it, where the request came from and whether it succeeded. It stays in your own database and is pruned on your retention schedule.' ),
 		),
