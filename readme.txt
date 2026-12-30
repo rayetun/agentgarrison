@@ -212,7 +212,7 @@ No. The optional soft-block never applies to logged-in users, the login page, wp
 No. AgentGarrison is designed to work alongside your existing SEO plugin. The llms.txt and robots.txt modules use WordPress filter hooks and do not overwrite any files directly.
 
 = What is llms.txt? =
-llms.txt is an emerging standard (similar to robots.txt for search engines) that helps AI language models understand your site structure and prioritize your content. AgentGarrison auto-generates it and keeps it updated as you publish.
+llms.txt is a proposal, first published in September 2024 at llmstxt.org, for a Markdown file at your site root that lists your most useful pages for AI tools, with a short note for each. It is not an official web standard, and no major AI provider has confirmed using it for answers or rankings yet. It is also different from robots.txt: robots.txt tells crawlers what they may fetch, while llms.txt only suggests what is worth reading. AgentGarrison auto-generates it and keeps it updated as you publish.
 
 = My /llms.txt returns a 404 — how do I fix it? =
 Some managed hosts (such as WP Engine and other nginx setups) try to serve any .txt request as a static file and return a 404 before WordPress runs. On the llms.txt tab, enable "Write a static llms.txt file to my site root" — AgentGarrison will write a real /llms.txt to your web root so the host serves it directly. This option is off by default; the virtual file works on most hosts. If your host's root isn't writable, ask your host to route /llms.txt through WordPress (the same nginx rule used for the virtual robots.txt), or re-save Permalinks under Settings → Permalinks. The llms.txt page shows a live health-check status so you can confirm it's resolving.
