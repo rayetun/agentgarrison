@@ -13,7 +13,7 @@ return static function ( array $c, array $h ): array {
 	$a    = $h['a'];
 	$post = $h['post'];
 
-	$log = '203.0.113.7 - - [21/Dec/2026:09:14:02 +0000] "GET /what-llms-txt-is/ HTTP/1.1" 200 18342 "-" "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"';
+	$log = '203.0.113.7 - - [21/Dec/2026:09:14:02 +0000] "GET /what-llms-txt-is/ HTTP/1.1" 200 18342 "-" "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot"';
 
 	return array(
 		'title'    => 'Which AI bots visit your WordPress site, and how to tell',

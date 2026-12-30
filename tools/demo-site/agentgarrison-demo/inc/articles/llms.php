@@ -13,7 +13,7 @@ return static function ( array $c, array $h ): array {
 	$a    = $h['a'];
 	$post = $h['post'];
 
-	$sample = "# Example Bakery\n\n> A family bakery in Leeds. Sourdough, pastries and celebration cakes, baked daily.\n\nWe open at 7am, Tuesday to Sunday. Orders for cakes need three days’ notice.\n\n## Shop\n\n- [Order a cake](https://example.com/cakes/): sizes, flavours and prices\n- [Opening hours](https://example.com/hours/): including bank holidays\n\n## Guides\n\n- [Storing sourdough](https://example.com/storing-sourdough/): how to keep a loaf fresh for a week\n\n## Optional\n\n- [Our story](https://example.com/about/)";
+	$sample = "# Example Bakery\n\n> A family bakery in Leeds. Sourdough, pastries and celebration cakes, baked daily.\n\nWe open at 7am, Tuesday to Sunday. Orders for cakes need three days’ notice.\n\n## Shop\n\n- [Order a cake](https://example.com/cakes/): sizes, flavours and prices\n- [Opening hours](https://example.com/hours/): including bank holidays\n\n## Guides\n\n- [Storing sourdough](https://example.com/storing-sourdough/): how to keep a loaf fresh for a week\n\n## About\n\n- [Our story](https://example.com/about/): how the bakery started";
 
 	return array(
 		'title'    => 'What llms.txt is, what it isn’t, and how to add one to WordPress',
@@ -32,7 +32,7 @@ return static function ( array $c, array $h ): array {
 				'what',
 				'What llms.txt is',
 				agdemo_p( 'llms.txt is a plain-text file that lives at the root of a website, at an address like <code>example.com/llms.txt</code>. It gives AI tools a short, clean map of the site: what the site is, and which pages matter most, without the menus, scripts and adverts of the pages themselves.' )
-				. agdemo_p( 'The idea was published in September 2024 at llmstxt.org. Its starting point is a real limit of language models: they can only hold so much text at once, and turning a whole website of HTML into something useful is slow and error-prone. A curated list, written in Markdown, is quick for a model to read and easy for a person to check.' )
+				. agdemo_p( 'The idea was published in September 2024 at llmstxt.org, and the page now describes version 2.1 of the proposal, revised after two years of real use. Its starting point is a real limit of language models: they can only hold so much text at once, and turning a whole website of HTML into something useful is slow and error-prone. A curated list, written in Markdown, is quick for a model to read and easy for a person to check.' )
 				. agdemo_p( 'This site has one. ' . $a( 'Open its llms.txt', $c['llms'] ) . ' in another tab and read along.' ),
 			),
 			array(
@@ -43,9 +43,9 @@ return static function ( array $c, array $h ): array {
 					array(
 						'An H1 with the name of the site or project.',
 						'A short summary in a blockquote: one or two sentences that say what the site is.',
-						'Optional paragraphs with any detail a model should know before reading further.',
+						'If your links are relative, an optional <code>Base URL:</code> line tells tools what they are relative to.',
+						'Optional paragraphs, lists or H3 subheadings with any detail a model should know before reading further. H1 and H2 are kept for the title and the sections.',
 						'Sections under H2 headings, each a list of links in the form <code>[name](url): note</code>.',
-						'An optional section called “Optional” for links a tool can skip when it is short of room.',
 					)
 				)
 				. agdemo_p( 'A small bakery’s file might look like this:' )
