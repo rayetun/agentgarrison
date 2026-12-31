@@ -1,7 +1,7 @@
 === AgentGarrison – AI Visibility, AEO, GEO, AI Bot & Agent Control ===
 Contributors:      rayetun
 Donate link:       https://wise.com/pay/me/mdrayhanu2
-Tags:              ai-bot, ai-seo, geo, llms.txt, ai visibility
+Tags:              aeo, llms.txt, markdown for agents, ai bot blocker, ai visibility
 Requires at least: 6.2
 Tested up to:      7.2
 Requires PHP:      7.4
